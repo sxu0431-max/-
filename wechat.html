@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>微信</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #e6e6e6;
+      color: #191919;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', '宋体', SimSun, sans-serif;
+      line-height: 1.5;
+      height: 100vh;
+      height: 100dvh;   /* 手机上 100vh 会被地址栏吃掉一截，dvh 才是真实可视高度 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .wechat-app {
+      display: flex;
+      width: 100%;
+      max-width: 1080px;
+      height: 90vh;
+      max-height: 720px;
+      background-color: #f5f5f5;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+      border: 1px solid #d9d9d9;
+    }
+
+    /* ========== 最左侧功能栏 ========== */
+    .nav-rail {
+      width: 60px;
+      flex-shrink: 0;
+      background-color: #2e2e2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 18px;
+      gap: 2px;
+    }
+
+    .nav-rail-item {
+      width: 48px;
+      height: 52px;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      color: #979797;
+      transition: background-color 0.15s, color 0.15s;
+      position: relative;
+    }
+
+    .nav-rail-item:hover {
+      background-color: #3a3a3a;
+      color: #d0d0d0;
+    }
+
+    .nav-rail-item.active {
+      color: #07c160;
+    }
+
+    /* SVG 图标通用样式 */
+    .nav-rail-icon svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-rail-label {
+      font-size: 9px;
+      line-height: 1;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-rail-badge {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      background-color: #fa5151;
+      color: #fff;
+      font-size: 9px;
+      line-height: 15px;
+      text-align: center;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    /* 底部头像 */
+    .nav-rail-bottom {
+      margin-top: auto;
+      padding-bottom: 16px;
+    }
+
+    .nav-rail-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      background: #4a4a4a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #c0c0c0;
+      cursor: pointer;
+    }
+
+    /* ========== 图片通用规则 ==========
+       容器只管尺寸 / 圆角 / 裁切，img 只管铺满。
+       图片没放、扩展名写错时，img 会被自动移除，
+       露出底下的文字兜底，页面不会破相。 */
+    .contact-avatar,
+    .chat-toolbar-avatar,
+    .msg-avatar,
+    .nav-rail-avatar {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .avatar-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .avatar-fallback {
+      line-height: 1;
+    }
+
+    /* 图片存在时藏起兜底文字（透明 PNG 也不会透出字来）；
+       图片被 dropImage 移除后，这条选择器失效，文字自动出现。 */
+    .avatar-img + .avatar-fallback {
+      display: none;
+    }
+
+    /* ========== 中间列表栏 ========== */
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background-color: #f5f5f5;
+      border-right: 1px solid #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-top {
+      padding: 14px 14px 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .sidebar-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #191919;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-actions {
+      display: flex;
+      gap: 12px;
+      color: #8a8a8a;
+      cursor: pointer;
+    }
+
+    .sidebar-actions svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .search-bar {
+      margin: 0 14px 10px 14px;
+      padding: 6px 10px;
+      background-color: #e6e6e6;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #999;
+      cursor: text;
+      flex-shrink: 0;
+    }
+
+    .search-bar svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .contact-list {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #c0c0c0 transparent;
+    }
+
+    .contact-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    .contact-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .contact-list::-webkit-scrollbar-thumb {
+      background-color: #c0c0c0;
+      border-radius: 3px;
+    }
+
+    .contact-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: background-color 0.12s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .contact-item:hover {
+      background-color: #e8e8e8;
+    }
+
+    .contact-item.active {
+      background-color: #d6d6d6;
+    }
+
+    .contact-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 4px;
+      background: #d0d0d0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #666;
+      flex-shrink: 0;
+    }
+
+    .contact-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .contact-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .contact-name {
+      font-size: 14px;
+      color: #191919;
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .contact-time {
+      font-size: 11px;
+      color: #b0b0b0;
+      flex-shrink: 0;
+    }
+
+    .contact-preview {
+      font-size: 12px;
+      color: #999;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .unread-badge {
+      position: absolute;
+      top: 8px;
+      right: 14px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      background-color: #fa5151;
+      color: #fff;
+      font-size: 11px;
+      line-height: 18px;
+      text-align: center;
+      border-radius: 9px;
+      font-weight: 500;
+    }
+
+    /* ========== 右侧聊天区 ========== */
+    .chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #f5f5f5;
+      overflow: hidden;
+    }
+
+    .chat-toolbar {
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e0e0e0;
+      flex-shrink: 0;
+      background-color: #f5f5f5;
+    }
+
+    .chat-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-toolbar-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      background: #d0d0d0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #666;
+    }
+
+    .chat-toolbar-name {
+      font-size: 16px;
+      color: #191919;
+      font-weight: 500;
+    }
+
+    .chat-toolbar-right {
+      display: flex;
+      gap: 16px;
+      color: #8a8a8a;
+      cursor: pointer;
+    }
+
+    .chat-toolbar-right svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 20px 10px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: #c0c0c0 transparent;
+      /* 聊天背景：默认纯色。
+         想换成图片：把下一行 background-image 前后的注释符删掉，
+         再把单引号里的路径换成你自己的图片即可。 */
+      background-color: #f5f5f5;
+      /* background-image: url('images/bg/chat-wallpaper.jpg'); */
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .chat-body::-webkit-scrollbar {
+      width: 5px;
+    }
+    .chat-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .chat-body::-webkit-scrollbar-thumb {
+      background-color: #c0c0c0;
+      border-radius: 3px;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      max-width: 80%;
+    }
+
+    .msg-row.left {
+      align-self: flex-start;
+    }
+
+    .msg-row.right {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      background: #d0d0d0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #666;
+      flex-shrink: 0;
+    }
+
+    .msg-content {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .msg-row.right .msg-content {
+      align-items: flex-end;
+    }
+
+    .msg-bubble {
+      padding: 9px 13px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .msg-row.left .msg-bubble {
+      background-color: #ffffff;
+      color: #191919;
+      border: 1px solid #e8e8e8;
+    }
+
+    .msg-row.right .msg-bubble {
+      background-color: #95ec69;
+      color: #191919;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: #b0b0b0;
+      padding: 0 2px;
+    }
+
+    /* 对方正在输入 */
+    .typing-bubble {
+      padding: 13px 16px;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .typing-dots i {
+      display: block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #bfbfbf;
+      animation: tdot 2s infinite ease-in-out;
+    }
+
+    .typing-dots i:nth-child(2) {
+      animation-delay: 0.26s;
+    }
+
+    .typing-dots i:nth-child(3) {
+      animation-delay: 0.52s;
+    }
+
+    @keyframes tdot {
+      0% {
+        opacity: 0.25;
+        transform: translateY(0);
+      }
+      20% {
+        opacity: 1;
+        transform: translateY(-3px);
+      }
+      42% {
+        opacity: 0.5;
+        transform: translateY(0);
+      }
+      100% {
+        opacity: 0.25;
+        transform: translateY(0);
+      }
+    }
+
+    /* 链接卡片 */
+    .card-msg {
+      width: 268px;
+      max-width: 100%;
+      background: #fff;
+      border: 1px solid #e2e2e2;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 12px 14px 6px 14px;
+      font-size: 14px;
+      color: #191919;
+      font-weight: 500;
+    }
+
+    .card-link {
+      display: block;
+      padding: 0 14px 10px 14px;
+      font-size: 12px;
+      color: #576b95;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .card-link:hover {
+      text-decoration: underline;
+    }
+
+    .card-rows {
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .card-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: #999;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .card-row:last-child {
+      border-bottom: none;
+    }
+
+    .card-row b {
+      color: #191919;
+      font-weight: 500;
+      font-family: ui-monospace, Consolas, 'Courier New', monospace;
+      letter-spacing: 0.02em;
+    }
+
+    .system-msg {
+      align-self: center;
+      font-size: 12px;
+      color: #888;
+      background: #e3e3e3;
+      padding: 4px 12px;
+      border-radius: 4px;
+      max-width: 85%;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .system-msg a {
+      color: #576b95;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .msg-bubble a {
+      color: #576b95;
+      text-decoration: none;
+      cursor: pointer;
+      word-break: break-all;
+    }
+
+    .msg-bubble a:hover {
+      text-decoration: underline;
+    }
+
+    .chat-input-bar {
+      flex-shrink: 0;
+      border-top: 1px solid #e0e0e0;
+      background-color: #f5f5f5;
+      padding: 8px 20px 12px 20px;
+    }
+
+    .chat-input-toolbar {
+      display: flex;
+      gap: 16px;
+      color: #8a8a8a;
+      margin-bottom: 6px;
+    }
+
+    .chat-input-toolbar span {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .chat-input-toolbar svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .chat-input-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .chat-input-area {
+      flex: 1;
+      min-height: 36px;
+      max-height: 100px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 14px;
+      color: #191919;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      line-height: 1.5;
+    }
+
+    .chat-input-area::placeholder {
+      color: #b0b0b0;
+    }
+
+    .chat-send-btn {
+      padding: 8px 18px;
+      background-color: #07c160;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+      transition: background-color 0.15s, opacity 0.15s;
+    }
+
+    .chat-send-btn:hover {
+      background-color: #06ad56;
+    }
+
+    .chat-send-btn:disabled {
+      background-color: #b6e3c6;
+      cursor: default;
+    }
+
+    /* ===== 是 / 否 选项 ===== */
+    .choice-bar {
+      flex-shrink: 0;
+      border-top: 1px solid #e0e0e0;
+      background-color: #f5f5f5;
+      padding: 14px 20px 18px 20px;
+    }
+
+    .choice-hint {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .choice-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      flex: 1;
+      padding: 10px 0;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 4px;
+      border: 1px solid #d5d5d5;
+      background: #fff;
+      color: #191919;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .choice-btn.yes {
+      background: #07c160;
+      border-color: #07c160;
+      color: #fff;
+    }
+
+    .choice-btn.yes:hover {
+      background: #06ad56;
+      border-color: #06ad56;
+    }
+
+    .choice-btn.no:hover {
+      background: #eaeaea;
+    }
+
+    .empty-state {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #b0b0b0;
+      font-size: 14px;
+      user-select: none;
+    }
+
+    /* ===== 轻提示 ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 12%;
+      transform: translate(-50%, 10px);
+      background: rgba(20, 20, 20, 0.9);
+      color: #fff;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 10px 18px;
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 2000;
+      max-width: 80vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ===== BAD ENDING 结局页 ===== */
+    .ending-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: #050505;
+      color: #e8e8e8;
+      display: none;
+      overflow-y: auto;
+      padding: 9vh 24px 12vh 24px;
+    }
+
+    .ending-screen.show {
+      display: block;
+      animation: endingFade 0.9s ease both;
+    }
+
+    @keyframes endingFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .ending-inner {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .ending-head {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .ending-title {
+      font-family: 'SimHei', '黑体', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+      font-weight: 700;
+      font-size: clamp(25px, 4.4vw, 42px);
+      line-height: 1.45;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+    }
+
+    .ending-rule {
+      width: 44px;
+      height: 2px;
+      background: #8a8a8a;
+      margin: 34px auto 46px;
+    }
+
+    .ending-body p {
+      font-family: 'Songti SC', 'STSong', 'SimSun', '宋体', serif;
+      font-size: 17px;
+      line-height: 2.15;
+      letter-spacing: 0.02em;
+      color: #c6c6c6;
+      text-indent: 2em;
+      margin-bottom: 1.3em;
+    }
+
+    .ending-body p:first-child {
+      color: #eeeee0;
+    }
+
+    .ending-actions {
+      margin-top: 68px;
+      text-align: center;
+    }
+
+    .ending-restart {
+      background: transparent;
+      border: 1px solid #5a5a5a;
+      color: #e0e0e0;
+      font-family: inherit;
+      font-size: 14px;
+      letter-spacing: 0.35em;
+      text-indent: 0.35em;
+      padding: 12px 40px;
+      cursor: pointer;
+      transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+    }
+
+    .ending-restart:hover {
+      background: #f2f2f2;
+      border-color: #f2f2f2;
+      color: #000;
+    }
+
+    .ending-note {
+      margin-top: 16px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: #5f5f5f;
+    }
+
+    /* ========== 移动端适配 ========== */
+    @media (max-width: 600px) {
+      body {
+        padding: 0;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      .wechat-app {
+        border-radius: 0;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        border: none;
+        box-shadow: none;
+        flex-direction: column;
+      }
+
+      .nav-rail {
+        order: 2;
+        width: 100%;
+        height: 54px;
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 0;
+        gap: 0;
+        background-color: #f7f7f7;
+        border-top: 1px solid #e0e0e0;
+      }
+
+      .nav-rail-item {
+        width: auto;
+        height: 54px;
+        flex: 1;
+        border-radius: 0;
+        gap: 2px;
+      }
+
+      .nav-rail-item.active {
+        color: #07c160;
+        background: transparent;
+      }
+
+      .nav-rail-badge {
+        top: 4px;
+        right: calc(50% - 18px);
+      }
+
+      .nav-rail-bottom {
+        display: none;
+      }
+
+      .sidebar {
+        order: 0;
+        width: 100%;
+        flex: 1;
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .chat {
+        order: 1;
+        display: none;
+      }
+
+      .chat.mobile-show {
+        display: flex;
+        flex: 1;
+      }
+
+      .chat-body {
+        padding: 12px;
+      }
+
+      .msg-row {
+        max-width: 88%;
+      }
+
+      .chat-input-bar {
+        padding: 6px 10px 10px 10px;
+      }
+
+      .chat-toolbar {
+        padding: 10px 14px;
+      }
+
+      .choice-bar {
+        padding: 12px 14px 14px 14px;
+      }
+
+      .ending-screen {
+        padding: 7vh 20px 10vh 20px;
+      }
+
+      .ending-body p {
+        font-size: 16px;
+        line-height: 2.05;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wechat-app">
+
+    <!-- 最左侧功能栏：使用 SVG 线条图标 -->
+    <nav class="nav-rail">
+      <div class="nav-rail-item active" onclick="handleNavClick('聊天')">
+        <span class="nav-rail-icon">
+          <!-- 聊天：对话气泡 -->
+          <svg viewBox="0 0 24 24">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+        </span>
+        <span class="nav-rail-label">聊天</span>
+        <span class="nav-rail-badge" id="chatBadge">1</span>
+      </div>
+      <div class="nav-rail-item" onclick="handleNavClick('通讯录')">
+        <span class="nav-rail-icon">
+          <!-- 通讯录：书本/联系人 -->
+          <svg viewBox="0 0 24 24">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </span>
+        <span class="nav-rail-label">通讯录</span>
+      </div>
+      <div class="nav-rail-item" onclick="handleNavClick('发现')">
+        <span class="nav-rail-icon">
+          <!-- 发现：指南针 -->
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+        </span>
+        <span class="nav-rail-label">发现</span>
+      </div>
+      <div class="nav-rail-item" onclick="handleNavClick('我')">
+        <span class="nav-rail-icon">
+          <!-- 我：用户 -->
+          <svg viewBox="0 0 24 24">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </span>
+        <span class="nav-rail-label">我</span>
+      </div>
+      <div class="nav-rail-bottom">
+        <!-- 左下角「我」的头像：换图只需替换 images/avatars/player.png -->
+        <div class="nav-rail-avatar" title="牧牧侦探">
+          <img class="avatar-img" src="images/avatars/player.png" alt="" onerror="dropImage(this)">
+          <span class="avatar-fallback">我</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 中间列表栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <span class="sidebar-title">微信</span>
+        <div class="sidebar-actions">
+          <!-- 搜索图标 -->
+          <span title="搜索">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </span>
+          <!-- 更多图标 -->
+          <span title="更多">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="1.5"/>
+              <circle cx="19" cy="12" r="1.5"/>
+              <circle cx="5" cy="12" r="1.5"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <span>搜索</span>
+      </div>
+      <div class="contact-list" id="contactList">
+        <!-- JS 动态生成 -->
+      </div>
+    </aside>
+
+    <!-- 右侧聊天区 -->
+    <main class="chat" id="chatPanel">
+      <div id="chatArea" style="height: 100%; display: flex; flex-direction: column;">
+        <div class="empty-state">选择一个联系人查看消息</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== BAD ENDING 1 ===== -->
+  <div class="ending-screen" id="endingScreen">
+    <div class="ending-inner">
+      <div class="ending-head">
+        <h1 class="ending-title">BAD ENDING 1：迟来的真相</h1>
+      </div>
+      <div class="ending-rule"></div>
+      <div class="ending-body">
+        <p>寻找一只失踪十五年的羊？虽然自己的确同他们有所交情，但那也早是被时间推向远方的一块碎片，不值得在意，也不需要在意。</p>
+        <p>你没有回复懒羊羊的消息，转而继续自己的日常生活。</p>
+        <p>《守护者》不出意外的大火，可随着游戏的风靡，开始出现了原因不明的昏迷事件，根据新闻播报，这些动物都是在游玩《守护者》时突然陷入昏迷，从此再也没有醒来。</p>
+        <p>而更令人不寒而栗的发展接踵而至，昏迷事件的受害人家属共同调查起推出该游戏的公司，可无论是注册地址，还是董事名单上的名字，都是完全虚构出来的。</p>
+        <p>很显然，这家公司只是为了推出这款游戏而创建的“幽灵公司”。真正的幕后黑手依旧潜藏在幕后，操纵着一切。</p>
+        <p>作为侦探，越来越多的委托出现在你的邮箱，书写着被害者家属的愤怒和绝望，你最终还是不得不着手调查起这个游戏。</p>
+        <p>可一切都太晚了，在自己终于调查出幕后黑手的线索之时，对方早已悄然消失，甚至留下了嘲讽的留言讥笑自己。</p>
+        <p>你忍不住想，如果那时候同意了懒羊羊的请求，是不是一切都不会导向如此糟糕的结局？</p>
+        <p>可现在的你，只能看着那条留言，露出不甘的表情。</p>
+      </div>
+      <div class="ending-actions">
+        <button class="ending-restart" onclick="restartStory()">重新开始</button>
+        <div class="ending-note">回到那个选择</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============================================================
+    // 图片资源
+    //   所有头像都放在 images/avatars/ 里。
+    //   换图不用改代码：直接覆盖同名文件即可。
+    //   想换成别的文件名，只改下面每个角色后面的 photo 那一行。
+    // ============================================================
+    const AVATAR_DIR = 'images/avatars/';
+
+    // 玩家自己（右侧绿气泡、左下角头像）
+    const PLAYER = {
+      name: '牧牧侦探',
+      avatar: '牧',
+      photo: AVATAR_DIR + 'player.png'
+    };
+
+    // ============================================================
+    // 联系人数据
+    //   每个联系人的 avatar 是「图片加载失败时的兜底文字」，
+    //   photo 是头像图片路径；留空字符串就只用文字头像。
+    // ============================================================
+    const contacts = [
+      {
+        id: 1,
+        name: "懒羊羊",
+        avatar: "羊",
+        photo: AVATAR_DIR + "lanyangyang.png",
+        unread: 1,
+        messages: [
+          {
+            type: "left",
+            text: "牧牧侦探，在吗？",
+            time: "09:30"
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: "守护者官方",
+        avatar: "官",
+        photo: AVATAR_DIR + "guardian-official.svg",
+        unread: 0,
+        messages: [
+          {
+            type: "system",
+            text: "【新闻推送】《守护者》今日正式开服！全沉浸式 VR 游戏，购买全息游戏舱即可进入。游戏内论坛已同步开放。",
+            time: "10:15"
+          }
+        ]
+      }
+    ];
+
+    // ============================================================
+    // 剧情状态
+    //   step 0：已收到「在吗」，等玩家第一次回复
+    //   step 1：等玩家第二次回复
+    //   step 2：懒羊羊连续发话中
+    //   step 3：停在「你愿意帮助我们吗？」，等待选择
+    //   step 4：已接受委托
+    // ============================================================
+    const LYY_ID = 1;
+
+    const story = {
+      step: 0,
+      busy: false,
+      snapshot: null
+    };
+
+    let selectedContactId = null;
+    let typingContactId = null;
+    let toastTimer = null;
+
+    const contactListEl = document.getElementById('contactList');
+    const chatAreaEl = document.getElementById('chatArea');
+    const chatBadgeEl = document.getElementById('chatBadge');
+    const chatPanelEl = document.getElementById('chatPanel');
+    const endingScreenEl = document.getElementById('endingScreen');
+    const toastEl = document.getElementById('toast');
+
+    // 懒羊羊的台词
+    const LINE_AFTER_FIRST = "好久不见，这一次找你，主要是有一件事情想要拜托你";
+
+    const LINE_BURST = [
+      "你应该还记得十五年前喜羊羊失踪一案吧？我们一直没有放弃寻找他的踪迹，如今出现了新的线索",
+      "最近有一款叫《守护者》的游戏正式上线，没错，就是那个广告打得到处都是的VR游戏，事先说明，这个游戏和我们守护者完全无关，我们也是在宣传片放出后才得知这个消息",
+      "说回正题。令我们在意的是，宣传片中出现的 NPC 赫然是喜羊羊本人！这十五年以来，喜羊羊的踪迹就像是被刻意抹除了一般，可如今却出现在宣传片中，这实在是太奇怪了",
+      "无论是否和喜羊羊有关，我们都决定探查下去。但我们毕竟精力有限，只能委托你调查这款游戏及其背后组织者",
+      "你愿意帮助我们吗？"
+    ];
+
+    const LINE_AFTER_YES = [
+      "谢谢！我将《守护者》的官方网址发给你，并且提前注册好了账号，让你可以直接查看官方论坛",
+      "不过论坛中的有些帖子，需要特定权限才能够查看，据说是为了防止剧透什么的，灰太狼说他正在研究这些东西，到时候可以联系他呀"
+    ];
+
+    const FINAL_CARD = {
+      type: "card",
+      title: "《守护者》官方站点",
+      url: "https://guardian-game.example.com",
+      href: "guardian.html",
+      account: "mumu.detective",
+      password: "123456",
+      text: "《守护者》官方站点：https://guardian-game.example.com"
+    };
+
+    // ============================================================
+    // 工具函数
+    // ============================================================
+    function escapeHtml(text) {
+      if (text === undefined || text === null) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function nowTime() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    // ============================================================
+    // 头像渲染
+    //   有 photo 就用图片，没有或加载失败就退回文字。
+    //   所有头像都走这一个函数，换图时不用满页面找。
+    // ============================================================
+    function avatarMarkup(entity, extraClass) {
+      const text = entity.avatar || entity.name || '?';
+      const cls = extraClass ? extraClass : '';
+
+      if (!entity.photo) {
+        return '<div class="' + cls + '"><span class="avatar-fallback">' +
+          escapeHtml(text) + '</span></div>';
+      }
+
+      return '<div class="' + cls + '">' +
+        '<img class="avatar-img" src="' + escapeHtml(entity.photo) + '" alt="" onerror="dropImage(this)">' +
+        '<span class="avatar-fallback">' + escapeHtml(text) + '</span>' +
+      '</div>';
+    }
+
+    // ============================================================
+    // 图片加载失败时的兜底
+    //   1. 先自动换个扩展名再试（png / jpg / jpeg / webp / svg 轮一圈）
+    //      —— 这样你把图存成 .jpg 而代码里写的是 .png，也能自动找到。
+    //   2. 一圈都找不到，才移除 img，露出底下的文字头像。
+    // ============================================================
+    const IMAGE_EXT_ORDER = ['.png', '.jpg', '.jpeg', '.webp', '.svg'];
+
+    function dropImage(img) {
+      const src = img.getAttribute('src') || '';
+      const dot = src.lastIndexOf('.');
+      const base = dot > -1 ? src.slice(0, dot) : src;
+      const ext = (dot > -1 ? src.slice(dot) : '').toLowerCase();
+      const tries = parseInt(img.getAttribute('data-tries') || '0', 10);
+
+      // 最多换 4 次扩展名，避免死循环
+      if (tries < IMAGE_EXT_ORDER.length - 1) {
+        const idx = IMAGE_EXT_ORDER.indexOf(ext);
+        const next = IMAGE_EXT_ORDER[(idx + 1) % IMAGE_EXT_ORDER.length];
+        img.setAttribute('data-tries', String(tries + 1));
+        img.setAttribute('src', base + next);
+        return;
+      }
+
+      console.warn('头像图片全部未找到，已退回文字头像：', src);
+      img.remove();
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function showToast(text) {
+      if (!toastEl) return;
+      toastEl.textContent = text;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    // ============================================================
+    // 链接：官网地址一律指到本地的 guardian.html
+    //   用原生的 <a href> 跳转，不走 window.open，
+    //   这样不会被浏览器的弹窗拦截器拦掉。
+    // ============================================================
+    const SITE_URL = 'https://guardian-game.example.com';
+    const SITE_PAGE = 'guardian.html';
+
+    function linkTarget(url) {
+      return String(url).indexOf('guardian-game.example.com') > -1 ? SITE_PAGE : url;
+    }
+
+    function formatLinks(text) {
+      return text.replace(/\[链接\]\s*(https?:\/\/[^\s<]+)/g, function (all, url) {
+        return '<a href="' + linkTarget(url) + '" target="_blank" rel="noopener noreferrer">' + url + '</a>';
+      });
+    }
+
+    // ============================================================
+    // 渲染联系人列表
+    // ============================================================
+    function renderContactList() {
+      contactListEl.innerHTML = '';
+
+      contacts.forEach(contact => {
+        const item = document.createElement('div');
+        item.className = 'contact-item';
+        if (contact.id === selectedContactId) {
+          item.classList.add('active');
+        }
+
+        let preview = '暂无消息';
+        let lastTime = '';
+        if (contact.messages.length > 0) {
+          const last = contact.messages[contact.messages.length - 1];
+          preview = (last.text || '')
+            .replace(/\n/g, ' ')
+            .replace(/\[链接\]\s*/g, '')
+            .slice(0, 26);
+          if (preview.length >= 26) preview += '...';
+          lastTime = last.time || '';
+        }
+
+        if (contact.id === typingContactId) {
+          preview = '[对方正在输入...]';
+        }
+
+        const unreadHtml = contact.unread > 0
+          ? '<span class="unread-badge">' + contact.unread + '</span>'
+          : '';
+
+        item.innerHTML =
+          avatarMarkup(contact, 'contact-avatar') +
+          '<div class="contact-info">' +
+            '<div class="contact-top">' +
+              '<span class="contact-name">' + escapeHtml(contact.name) + '</span>' +
+              '<span class="contact-time">' + escapeHtml(lastTime) + '</span>' +
+            '</div>' +
+            '<div class="contact-preview">' + escapeHtml(preview) + '</div>' +
+          '</div>' +
+          unreadHtml;
+
+        item.addEventListener('click', () => {
+          selectContact(contact.id);
+        });
+
+        contactListEl.appendChild(item);
+      });
+
+      updateChatBadge();
+    }
+
+    function updateChatBadge() {
+      const totalUnread = contacts.reduce((sum, c) => sum + (c.unread || 0), 0);
+      if (chatBadgeEl) {
+        if (totalUnread > 0) {
+          chatBadgeEl.style.display = '';
+          chatBadgeEl.textContent = totalUnread;
+        } else {
+          chatBadgeEl.style.display = 'none';
+        }
+      }
+    }
+
+    // ============================================================
+    // 选中联系人
+    // ============================================================
+    function selectContact(id) {
+      const contact = contacts.find(c => c.id === id);
+      if (!contact) return;
+
+      contact.unread = 0;
+      selectedContactId = id;
+
+      renderContactList();
+      renderChat(contact);
+
+      if (window.innerWidth <= 600) {
+        chatPanelEl.classList.add('mobile-show');
+      }
+    }
+
+    // ============================================================
+    // 渲染聊天窗口
+    // ============================================================
+    function renderChat(contact) {
+      // 保住玩家正在输入的草稿与光标
+      const prevInput = chatAreaEl.querySelector('.chat-input-area');
+      const draft = prevInput ? prevInput.value : '';
+      const wasFocused = prevInput && document.activeElement === prevInput;
+
+      const headerHtml =
+        '<div class="chat-toolbar">' +
+          '<div class="chat-toolbar-left">' +
+            avatarMarkup(contact, 'chat-toolbar-avatar') +
+            '<div class="chat-toolbar-name">' + escapeHtml(contact.name) + '</div>' +
+          '</div>' +
+          '<div class="chat-toolbar-right">' +
+            '<span title="语音通话"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>' +
+            '<span title="视频通话"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></span>' +
+            '<span title="更多"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg></span>' +
+          '</div>' +
+        '</div>';
+
+      let bodyHtml = '<div class="chat-body">';
+
+      if (contact.messages.length === 0) {
+        bodyHtml += '<div class="empty-state" style="height:200px;">暂无消息记录</div>';
+      } else {
+        contact.messages.forEach(msg => {
+          if (msg.type === 'system') {
+            bodyHtml += '<div class="system-msg">' + formatLinks(escapeHtml(msg.text)) + '</div>';
+          } else if (msg.type === 'card') {
+            bodyHtml +=
+              '<div class="msg-row left">' +
+                avatarMarkup(contact, 'msg-avatar') +
+                '<div class="msg-content">' +
+                  '<div class="card-msg">' +
+                    '<div class="card-head">' + escapeHtml(msg.title) + '</div>' +
+                    '<a class="card-link" href="' + linkTarget(msg.href || msg.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(msg.url) + '</a>' +
+                    '<div class="card-rows">' +
+                      '<div class="card-row"><span>登录 id</span><b>' + escapeHtml(msg.account) + '</b></div>' +
+                      '<div class="card-row"><span>密码</span><b>' + escapeHtml(msg.password) + '</b></div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="msg-time">' + escapeHtml(msg.time || '') + '</div>' +
+                '</div>' +
+              '</div>';
+          } else {
+            // 右侧气泡是玩家自己，用玩家头像；左侧用联系人头像
+            const speaker = msg.type === 'right' ? PLAYER : contact;
+            bodyHtml +=
+              '<div class="msg-row ' + msg.type + '">' +
+                avatarMarkup(speaker, 'msg-avatar') +
+                '<div class="msg-content">' +
+                  '<div class="msg-bubble">' + formatLinks(escapeHtml(msg.text)) + '</div>' +
+                  '<div class="msg-time">' + escapeHtml(msg.time || '') + '</div>' +
+                '</div>' +
+              '</div>';
+          }
+        });
+      }
+
+      // 对方正在输入
+      if (contact.id === typingContactId) {
+        bodyHtml +=
+          '<div class="msg-row left">' +
+            avatarMarkup(contact, 'msg-avatar') +
+            '<div class="msg-content">' +
+              '<div class="msg-bubble typing-bubble"><span class="typing-dots"><i></i><i></i><i></i></span></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      bodyHtml += '</div>';
+
+      // 底部：选项栏 或 输入栏
+      const showChoice = contact.id === LYY_ID && story.step === 3;
+      const bottomHtml = showChoice ? buildChoiceBar() : buildInputBar();
+
+      chatAreaEl.innerHTML = headerHtml + bodyHtml + bottomHtml;
+
+      const chatBody = chatAreaEl.querySelector('.chat-body');
+      if (chatBody) {
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+
+      // 还原草稿/焦点
+      const nextInput = chatAreaEl.querySelector('.chat-input-area');
+      if (nextInput) {
+        if (draft) nextInput.value = draft;
+        if (wasFocused) {
+          nextInput.focus();
+          const len = nextInput.value.length;
+          try { nextInput.setSelectionRange(len, len); } catch (e) {}
+        }
+      }
+
+      const toolbarAvatar = chatAreaEl.querySelector('.chat-toolbar-avatar');
+      if (toolbarAvatar && window.innerWidth <= 600) {
+        toolbarAvatar.style.cursor = 'pointer';
+        toolbarAvatar.addEventListener('click', () => {
+          chatPanelEl.classList.remove('mobile-show');
+        });
+      }
+    }
+
+    function buildInputBar() {
+      const disabled = story.busy ? ' disabled' : '';
+      return '' +
+        '<div class="chat-input-bar">' +
+          '<div class="chat-input-toolbar">' +
+            '<span title="表情"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></span>' +
+            '<span title="文件"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>' +
+            '<span title="截图"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>' +
+            '<span title="聊天记录"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>' +
+          '</div>' +
+          '<div class="chat-input-box">' +
+            '<textarea class="chat-input-area" rows="1" placeholder="输入消息..." onkeydown="handleInputKey(event)"></textarea>' +
+            '<button class="chat-send-btn" onclick="handleSendMsg()"' + disabled + '>发送(S)</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function buildChoiceBar() {
+      return '' +
+        '<div class="choice-bar">' +
+          '<div class="choice-hint">请选择你的回答</div>' +
+          '<div class="choice-actions">' +
+            '<button class="choice-btn yes" onclick="chooseYes()">是</button>' +
+            '<button class="choice-btn no" onclick="chooseNo()">否</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // ============================================================
+    // 输入 / 发送
+    // ============================================================
+    function handleInputKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        handleSendMsg();
+      }
+    }
+
+    function handleSendMsg() {
+      if (story.busy) return;
+
+      const textarea = document.querySelector('.chat-input-area');
+      if (!textarea) return;
+
+      const text = textarea.value.trim();
+      if (!text) return;
+
+      const contact = contacts.find(c => c.id === selectedContactId);
+      if (!contact) return;
+
+      contact.messages.push({
+        type: 'right',
+        text: text,
+        time: nowTime()
+      });
+
+      textarea.value = '';
+      renderContactList();
+      renderChat(contact);
+
+      if (contact.id === LYY_ID) {
+        advanceStory();
+      }
+    }
+
+    // ============================================================
+    // 节奏参数：打字时长与阅读间隙
+    //   打字时长 = 基础 + 字数 × 系数，封顶
+    //   阅读间隙 = 消息落地后，留给你看完再发下一条
+    // ============================================================
+    const BEAT_BEFORE_TYPING = 500;   // 玩家发完到「正在输入」出现的空拍
+    const TYPE_BASE = 900;            // 打字最短时长
+    const TYPE_PER_CHAR = 18;         // 每多一个字增加多少毫秒
+    const TYPE_MAX = 2600;            // 打字最长时长
+    const READ_BASE = 800;            // 每条消息落地后最少停留
+    const READ_PER_CHAR = 10;         // 按字数增加阅读时间
+    const READ_MAX = 1800;            // 阅读停留上限
+
+    function typingDuration(text) {
+      return Math.min(TYPE_BASE + text.length * TYPE_PER_CHAR, TYPE_MAX);
+    }
+
+    function readingGap(text) {
+      return Math.min(READ_BASE + text.length * READ_PER_CHAR, READ_MAX);
+    }
+
+    // 只显示「正在输入」，不发送内容
+    async function showTyping(contact, ms) {
+      typingContactId = contact.id;
+      if (selectedContactId === contact.id) {
+        renderChat(contact);
+      }
+      renderContactList();
+
+      await sleep(ms);
+
+      typingContactId = null;
+    }
+
+    // ============================================================
+    // 懒羊羊说话（空拍 → 正在输入 → 消息 → 阅读间隙）
+    // ============================================================
+    async function npcSay(contact, text, options) {
+      const opts = options || {};
+      const beat = opts.beat === undefined ? BEAT_BEFORE_TYPING : opts.beat;
+      const showMs = opts.typingMs === undefined ? typingDuration(text) : opts.typingMs;
+      const gapMs = opts.readMs === undefined ? readingGap(text) : opts.readMs;
+
+      // 1. 空一拍，别让回复贴着玩家的消息弹出来
+      if (beat > 0) {
+        await sleep(beat);
+      }
+
+      // 2. 正在输入……
+      await showTyping(contact, showMs);
+
+      // 3. 消息落地
+      contact.messages.push({
+        type: 'left',
+        text: text,
+        time: nowTime()
+      });
+
+      if (selectedContactId === contact.id) {
+        renderChat(contact);
+      }
+      renderContactList();
+
+      // 4. 留出阅读时间，再开始下一条
+      if (gapMs > 0) {
+        await sleep(gapMs);
+      }
+    }
+
+    // ============================================================
+    // 剧情推进
+    // ============================================================
+    async function advanceStory() {
+      const contact = contacts.find(c => c.id === LYY_ID);
+      if (!contact) return;
+
+      if (story.step === 0) {
+        story.step = 1;
+        story.busy = true;
+        renderChat(contact);
+
+        await npcSay(contact, LINE_AFTER_FIRST);
+
+        story.busy = false;
+        if (selectedContactId === contact.id) renderChat(contact);
+        return;
+      }
+
+      if (story.step === 1) {
+        story.step = 2;
+        story.busy = true;
+        renderChat(contact);
+
+        for (let i = 0; i < LINE_BURST.length; i++) {
+          await npcSay(contact, LINE_BURST[i]);
+        }
+
+        // 「你愿意帮助我们吗？」先停一会儿，再弹出选项
+        await sleep(1200);
+
+        // 停在选择点，并记录快照（用于「重新开始」）
+        story.step = 3;
+        story.snapshot = JSON.parse(JSON.stringify(contact.messages));
+        story.busy = false;
+        if (selectedContactId === contact.id) renderChat(contact);
+      }
+    }
+
+    // ============================================================
+    // 选择：是
+    // ============================================================
+    async function chooseYes() {
+      const contact = contacts.find(c => c.id === LYY_ID);
+      if (!contact || story.step !== 3) return;
+
+      story.step = 4;
+      story.busy = true;
+      renderChat(contact);
+
+      for (let i = 0; i < LINE_AFTER_YES.length; i++) {
+        await npcSay(contact, LINE_AFTER_YES[i]);
+      }
+
+      // 发链接卡片前停得久一点，像是真的在翻找网址
+      await showTyping(contact, 1800);
+      renderContactList();
+
+      contact.messages.push({
+        type: 'card',
+        title: FINAL_CARD.title,
+        url: FINAL_CARD.url,
+        account: FINAL_CARD.account,
+        password: FINAL_CARD.password,
+        text: FINAL_CARD.text,
+        time: nowTime()
+      });
+
+      story.busy = false;
+      renderChat(contact);
+      renderContactList();
+    }
+
+    // ============================================================
+    // 选择：否 → BAD ENDING
+    // ============================================================
+    function chooseNo() {
+      const contact = contacts.find(c => c.id === LYY_ID);
+      if (!contact || story.step !== 3) return;
+
+      // 玩家没有回复，聊天里留下一句「已读不回」的旁白
+      contact.messages.push({
+        type: 'system',
+        text: '你关闭了对话框，没有回复这条消息',
+        time: nowTime()
+      });
+      renderChat(contact);
+      renderContactList();
+
+      showEnding();
+    }
+
+    function showEnding() {
+      endingScreenEl.classList.add('show');
+      endingScreenEl.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideEnding() {
+      endingScreenEl.classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    // ============================================================
+    // 重新开始 → 回到「是否调查」的选择
+    // ============================================================
+    function restartStory() {
+      const contact = contacts.find(c => c.id === LYY_ID);
+      if (!contact) return;
+
+      if (story.snapshot) {
+        contact.messages = JSON.parse(JSON.stringify(story.snapshot));
+      }
+
+      story.step = 3;
+      story.busy = false;
+      typingContactId = null;
+
+      hideEnding();
+
+      selectedContactId = LYY_ID;
+      contact.unread = 0;
+
+      renderContactList();
+      renderChat(contact);
+    }
+
+    // ============================================================
+    // 侧栏角标点击（占位）
+    // ============================================================
+    function handleNavClick(name) {
+      console.log('点击了侧栏角标:', name);
+      if (name !== '聊天') {
+        alert('「' + name + '」页面尚未开放。\n\n（后续可扩展为通讯录、发现、个人页）');
+      }
+    }
+
+    // ============================================================
+    // 初始化
+    // ============================================================
+    function init() {
+      renderContactList();
+      chatAreaEl.innerHTML = '<div class="empty-state">选择一个联系人查看消息</div>';
+    }
+
+    init();
+  </script>
+</body>
+</html>

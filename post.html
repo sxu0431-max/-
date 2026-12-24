@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【置顶】守护者发帖须知 · 守护者</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --blue:       #2d64b3;
+    --blue-light: #4b8bf4;
+    --page-bg:    #f2f4f7;
+    --card:       #ffffff;
+    --border:     #e6e8eb;
+    --text:       #333333;
+    --muted:      #999999;
+    --red:        #e34d4d;
+    --orange:     #ff8c1a;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ================= 顶栏 ================= */
+  .topbar { background: var(--card); border-bottom: 1px solid var(--border); }
+
+  .topbar-inner {
+    max-width: 940px;
+    margin: 0 auto;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 16px;
+  }
+
+  .logo {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--blue);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .logo span { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 8px; }
+
+  .back {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .back:hover { color: var(--blue); text-decoration: none; }
+
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+
+  .user-avatar {
+    position: relative;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #3f4a5a;
+    color: #dfe6ef;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    flex: none;
+  }
+
+  .user-avatar img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; z-index: 1;
+  }
+
+  .user-name { color: var(--text); }
+
+  /* ================= 面包屑 ================= */
+  .crumb {
+    max-width: 940px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .crumb a { color: var(--muted); }
+  .crumb a:hover { color: var(--blue); text-decoration: none; }
+  .crumb .sep { margin: 0 6px; opacity: 0.6; }
+
+  /* ================= 帖子容器 ================= */
+  .wrap { max-width: 940px; margin: 0 auto; padding: 10px 16px 40px; }
+
+  .thread {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .thread-head {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .thread-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #1a1a1a;
+  }
+
+  .thread-meta {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .thread-meta .pin {
+    background: var(--red);
+    color: #fff;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 2px;
+  }
+
+  /* ================= 楼层 ================= */
+  .post {
+    display: flex;
+    border-bottom: 1px solid #eef1f4;
+  }
+
+  .post:last-child { border-bottom: none; }
+
+  .post-side {
+    width: 156px;
+    flex: none;
+    background: #fafbfc;
+    border-right: 1px solid #eef1f4;
+    padding: 18px 12px;
+    text-align: center;
+  }
+
+  .post-side a { display: inline-block; }
+
+  .avatar {
+    position: relative;
+    overflow: hidden;
+    width: 52px;
+    height: 52px;
+    border-radius: 4px;
+    margin: 0 auto 8px;
+    background: #dfe6ef;
+    color: #4a5a6a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+
+  .avatar span { position: relative; z-index: 0; }
+
+  .post-name {
+    font-size: 13px;
+    color: var(--blue);
+    word-break: break-all;
+  }
+
+  .post-level {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 10px;
+    color: #fff;
+    background: #9fb2c8;
+    border-radius: 2px;
+    padding: 1px 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .post-role {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 10px;
+    color: #fff;
+    background: var(--orange);
+    border-radius: 2px;
+    padding: 1px 6px;
+  }
+
+  .post-role.owner { background: var(--red); }
+  .post-role.mod   { background: #7a8ea6; }
+
+  .post-main {
+    flex: 1;
+    min-width: 0;
+    padding: 16px 20px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .post-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .post-bar .floor {
+    background: #eef4fd;
+    color: var(--blue);
+    padding: 1px 7px;
+    border-radius: 2px;
+    font-size: 11px;
+  }
+
+  .post-bar .lm {
+    color: var(--orange);
+    font-size: 11px;
+  }
+
+  .post-body { flex: 1; }
+
+  .post-body p {
+    font-size: 14.5px;
+    line-height: 1.95;
+    margin-bottom: 10px;
+    color: #2f2f2f;
+  }
+
+  .post-body p:last-child { margin-bottom: 0; }
+
+  .post-body h3 {
+    font-size: 14px;
+    color: var(--blue);
+    margin: 20px 0 8px;
+    padding-left: 8px;
+    border-left: 3px solid var(--blue-light);
+    line-height: 1.4;
+  }
+
+  .post-body h3:first-child { margin-top: 0; }
+
+  .post-body blockquote {
+    background: #f7f9fc;
+    border-left: 3px solid #dbe4ef;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    color: #5a6b7d;
+    margin: 10px 0;
+  }
+
+  /* 楼中楼：管理员回复 */
+  .sub-reply {
+    margin-top: 12px;
+    background: #f7f9fc;
+    border: 1px solid #e8eef6;
+    border-left: 3px solid var(--blue-light);
+    border-radius: 3px;
+    padding: 10px 12px;
+  }
+
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .sub-badge {
+    background: var(--blue);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+  }
+
+  .sub-name { color: var(--blue); font-weight: 600; }
+  .sub-time { color: var(--muted); }
+
+  .sub-body {
+    font-size: 13.5px;
+    line-height: 1.85;
+    color: #3b4a5a;
+  }
+
+  .post-foot {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed #eef1f4;
+    font-size: 12px;
+    color: #b3bcc7;
+    display: flex;
+    gap: 14px;
+  }
+
+  .post-foot a { color: #b3bcc7; }
+  .post-foot a:hover { color: var(--blue); text-decoration: none; }
+
+  /* 签名 */
+  .sign {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #eef1f4;
+    font-size: 12px;
+    color: #a8b4c2;
+    line-height: 1.8;
+  }
+
+  /* ================= 回复框 ================= */
+  .reply-box {
+    margin-top: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 16px 20px 18px;
+  }
+
+  .reply-box h4 {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+
+  .reply-box h4 span { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+
+  .reply-input {
+    width: 100%;
+    min-height: 96px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    resize: vertical;
+    outline: none;
+  }
+
+  .reply-input:focus { border-color: var(--blue-light); }
+
+  .reply-foot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .reply-note { font-size: 12px; color: var(--muted); }
+
+  .reply-btn {
+    margin-left: auto;
+    background: var(--blue);
+    color: #fff;
+    border: 0;
+    border-radius: 3px;
+    padding: 8px 26px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .reply-btn:hover { background: #275a9f; }
+
+  /* ================= 页脚 ================= */
+  .footer {
+    text-align: center;
+    padding: 26px 16px 40px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 2;
+  }
+
+  /* ================= 窄屏 ================= */
+  @media (max-width: 720px) {
+    .post { flex-direction: column; }
+
+    .post-side {
+      width: auto;
+      border-right: none;
+      border-bottom: 1px solid #eef1f4;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      text-align: left;
+      background: #fafbfc;
+    }
+
+    .post-side .avatar { width: 34px; height: 34px; font-size: 14px; margin: 0; }
+
+    .post-side > div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .post-level, .post-role { margin-top: 0; }
+
+    .post-main { padding: 12px 14px 12px; }
+
+    .thread-title { font-size: 17px; }
+
+    .topbar-inner { gap: 12px; }
+    .user-name { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= 顶栏 ================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="forum.html">守护者<span>玩家论坛</span></a>
+      <a class="back" href="forum.html">← 返回列表</a>
+
+      <div class="topbar-right" id="userSlot"></div>
+    </div>
+  </header>
+
+  <!-- ================= 面包屑 ================= -->
+  <div class="crumb">
+    <a href="forum.html">守护者</a>
+    <span class="sep">›</span>
+    <a href="forum.html">公告区</a>
+    <span class="sep">›</span>
+    <span id="crumbTitle"></span>
+  </div>
+
+  <div class="wrap">
+    <div class="thread">
+      <div class="thread-head">
+        <h1 class="thread-title" id="threadTitle"></h1>
+        <div class="thread-meta">
+          <span class="pin">置顶</span>
+          <span id="threadStat"></span>
+        </div>
+      </div>
+
+      <div id="postList"></div>
+    </div>
+
+    <!-- 回复框 -->
+    <div class="reply-box">
+      <h4>发表回复 <span>回复功能仅作演示，刷新后会消失</span></h4>
+      <textarea class="reply-input" id="replyInput" placeholder="说点什么……"></textarea>
+      <div class="reply-foot">
+        <span class="reply-note">当前账号：<b id="replyWho">mumu.detective</b></span>
+        <button class="reply-btn" type="button" onclick="submitReply()">发表</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    本页面为虚构作品《守护者》的一部分，所有帖子与用户均为虚构内容。<br>
+    守护者 · 仅供游戏叙事使用
+  </div>
+
+<script>
+  /* ============================================================
+     帖子内容：改这里就行
+     ------------------------------------------------------------
+     paragraph 的规则：
+       · 一行一个段落
+       · 如果整行被【】包住（例如【本吧须知】），会自动变成小标题
+       · 以 > 开头的行，会渲染成引用块
+     ============================================================ */
+  const THREAD = {
+    title: '【置顶】守护者发帖须知（请先读这个）',
+    board: '公告区',
+    stat: '回复 312 · 浏览 1.2 万',
+    author: {
+      name: '喜羊羊official',
+      initial: '喜',
+      avatar: 'images/site/avatar-xiyangyang.png',
+      level: 'LV.12',
+      role: '管理员',
+      time: '03-20 10:12',
+      sign: '有任何问题，随时 @ 我。'
+    },
+    body: [
+      '欢迎进入《守护者》专属论坛，我是你的小助手喜羊羊！进入此论坛，说明你已经完成了新手教程，了解了整个游戏的流程，只要你阅读完此帖，就相当于正式入门啦。请记住，一定要遵守如下须知，否则可能被管理员删帖封号。',
+      '【发帖须知】',
+      '一、除闲聊区外，其他板块只讨论《守护者》及游戏相关内容，发帖时请选择对应板块，如果意外选错分区，可以联系小助手或@管理员，我会及时处理。',
+      '二、剧透帖标题必须带【剧透】二字，并在发帖界面设置权限，论坛账号与游戏账号深度绑定，会根据玩家的通关进度开放对应权限。',
+      '三、文明用语，和谐上网，论坛环境需要大家维护。系统会对发言内容进行审查，如果留言无法显示，可能是被系统自动过滤了，直接联系小助手或私信管理员即可。',
+      '【常见问题】',
+      'Q：如果我要根据关键词搜索帖子，应该怎么做？',
+      '> A：可以使用论坛最上方的搜索引擎，输入关键词，就能够筛选你想要的内容了。',
+      'Q：专属NPC是什么？为什么就连论坛管理员和小助手都使用了他的形象？',
+      '> A：专属NPC【喜羊羊】是游戏内的重要人物，和剧情深度绑定。同时，为了增强代入感，我们的管理员和小助手同样由他担任。当然，管理员账号由专人负责，24小时在线，竭力解决你的每一个疑问。',
+      'Q：小助手可以怎么用？',
+      '> A：小助手会在你遇到困难时提供帮助，同时，制作组在小助手中埋下了一些彩蛋，输入关键词，可能会有意想不到的惊喜。'
+    ]
+  };
+
+  /* ============================================================
+     回复列表：改这里
+     ------------------------------------------------------------
+     每一条：name 昵称 / initial 头像字 / level 等级 /
+             role 身份（'' 或 '小吧' 或 '楼主'）/ time 时间 / text 内容
+     ============================================================ */
+  const REPLIES = [
+    { name: '小七', initial: '七', level: 'LV.9', role: '', time: '03-20 10:40',
+      text: '剧透帖要标注【剧透】，并且空出正文第一行，不然手机端预览还是会露字。' },
+
+    { name: '土豆', initial: '土', level: 'LV.2', role: '', time: '03-20 11:05',
+      text: '管理员是活人吗？看你24小时都在线，工作强度也太高了吧？',
+      adminReply: {
+        name: '喜羊羊official',
+        time: '03-20 11:09',
+        text: '当然是活人啦，24小时在线是为了更好地服务玩家，毕竟我是管理员嘛。'
+      } },
+
+    { name: '雨中奔跑的高速婆婆', initial: '雨', level: 'LV.4', role: '', time: '03-20 11:32',
+      text: '最近很流行的电子幽灵传说是不是真的？相关帖直接干上热门了',
+      adminReply: {
+        name: '喜羊羊official',
+        time: '03-20 11:36',
+        text: '官方暂时没有正式回应，但希望大家能理性辨别信息真伪，不信谣不传谣'
+      } },
+
+    { name: '新来的', initial: '新', level: 'LV.1', role: '', time: '03-20 13:30',
+      text: '请问论坛的搜索引擎怎么用？',
+      adminReply: {
+        name: '喜羊羊official',
+        time: '03-20 13:33',
+        text: '引擎支持搜索标题、用户和关键词，直接将自己想要寻找的内容输入搜索框，点击搜索，就能够找到想要的结果了'
+      } }
+  ];
+
+  /* ============================================================
+     下面是渲染逻辑，一般不用动
+     ============================================================ */
+  let replyCount = REPLIES.length;
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // 段落规则：【】包住 → 小标题；以 > 开头 → 引用块
+  function renderParagraph(line) {
+    const t = line.trim();
+    if (!t) return '';
+
+    if (/^【.+】$/.test(t)) {
+      return '<h3>' + escapeHtml(t) + '</h3>';
+    }
+    if (t.charAt(0) === '>') {
+      return '<blockquote>' + escapeHtml(t.slice(1).trim()) + '</blockquote>';
+    }
+    return '<p>' + escapeHtml(t) + '</p>';
+  }
+
+  // 头像：有 avatar 就用图片，加载失败或没配就退回首字
+  function avatarHtml(person) {
+    const p = person || {};
+    const initial = escapeHtml(p.initial || '?');
+    const img = p.avatar
+      ? '<img src="' + escapeHtml(p.avatar) + '" alt="" onerror="this.style.display=\'none\'">'
+      : '';
+    return '<div class="avatar">' + img + '<span>' + initial + '</span></div>';
+  }
+
+  function roleBadge(role, isOwner) {
+    if (!role) return '';
+    if (role === '楼主') return '<span class="post-role owner">楼主</span>';
+    if (role === '管理员') return '<span class="post-role owner">管理员</span>';
+    return '<span class="post-role mod">' + escapeHtml(role) + '</span>';
+  }
+
+  // 回复正文 + 可选的楼中楼（管理员回复）
+  function renderReplyBody(r) {
+    let html = '<p>' + escapeHtml(r.text) + '</p>';
+
+    if (r.adminReply) {
+      const ar = r.adminReply;
+      html +=
+        '<div class="sub-reply">' +
+          '<div class="sub-head">' +
+            '<span class="sub-badge">管理员</span>' +
+            '<span class="sub-name">' + escapeHtml(ar.name || THREAD.author.name) + '</span>' +
+            '<span class="sub-time">' + escapeHtml(ar.time || '') + '</span>' +
+          '</div>' +
+          '<div class="sub-body">' + escapeHtml(ar.text) + '</div>' +
+        '</div>';
+    }
+
+    return html;
+  }
+
+  function renderThread() {
+    document.getElementById('threadTitle').textContent = THREAD.title;
+    document.getElementById('crumbTitle').textContent = THREAD.title;
+    document.getElementById('threadStat').textContent = THREAD.stat;
+    document.title = THREAD.title + ' · 守护者';
+
+    const list = document.getElementById('postList');
+    let html = '';
+
+    // 1 楼
+    const a = THREAD.author;
+    html +=
+      '<article class="post">' +
+        '<div class="post-side">' +
+          avatarHtml(a) +
+          '<div>' +
+            '<a class="post-name" href="#">' + escapeHtml(a.name) + '</a>' +
+            (a.level ? '<div class="post-level">' + escapeHtml(a.level) + '</div>' : '') +
+            roleBadge(a.role, true) +
+          '</div>' +
+        '</div>' +
+        '<div class="post-main">' +
+          '<div class="post-bar">' +
+            '<span class="floor">1 楼</span>' +
+            '<span>' + escapeHtml(a.time) + '</span>' +
+            '<span class="lm">楼主</span>' +
+          '</div>' +
+          '<div class="post-body">' + THREAD.body.map(renderParagraph).join('') + '</div>' +
+          (a.sign ? '<div class="sign">' + escapeHtml(a.sign) + '</div>' : '') +
+          '<div class="post-foot"><a href="#">回复</a><a href="#">举报</a></div>' +
+        '</div>' +
+      '</article>';
+
+    // 回复
+    REPLIES.forEach(function (r, i) {
+      html +=
+        '<article class="post">' +
+          '<div class="post-side">' +
+            avatarHtml(r) +
+            '<div>' +
+              '<a class="post-name" href="#">' + escapeHtml(r.name) + '</a>' +
+              (r.level ? '<div class="post-level">' + escapeHtml(r.level) + '</div>' : '') +
+              roleBadge(r.role) +
+            '</div>' +
+          '</div>' +
+          '<div class="post-main">' +
+            '<div class="post-bar">' +
+              '<span class="floor">' + (i + 2) + ' 楼</span>' +
+              '<span>' + escapeHtml(r.time) + '</span>' +
+            '</div>' +
+            '<div class="post-body">' + renderReplyBody(r) + '</div>' +
+            '<div class="post-foot"><a href="#">回复</a><a href="#">举报</a></div>' +
+          '</div>' +
+        '</article>';
+    });
+
+    list.innerHTML = html;
+  }
+
+  /* ---------- 回复（仅本地演示） ---------- */
+  function submitReply() {
+    const input = document.getElementById('replyInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    REPLIES.push({
+      name: 'mumu.detective',
+      initial: '牧',
+      level: 'LV.1',
+      role: '',
+      time: '刚刚',
+      text: text
+    });
+
+    input.value = '';
+    renderThread();
+
+    const last = document.querySelector('#postList .post:last-child');
+    if (last && last.scrollIntoView) last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* ---------- 顶栏账号 ---------- */
+  (function renderUser() {
+    const slot = document.getElementById('userSlot');
+    let u = null;
+    try {
+      const raw = localStorage.getItem('guardian_user');
+      if (raw === null) u = { id: 'mumu.detective' };
+      else if (raw !== '') u = JSON.parse(raw);
+    } catch (e) {
+      u = { id: 'mumu.detective' };
+    }
+
+    if (u) {
+      slot.innerHTML =
+        '<span class="user-avatar"><img src="images/avatars/player.png" alt="" onerror="this.style.display=\'none\'"><span>牧</span></span>' +
+        '<span class="user-name">' + escapeHtml(u.id) + '</span>';
+      document.getElementById('replyWho').textContent = u.id;
+    } else {
+      slot.innerHTML = '<a class="reply-btn" style="padding:6px 16px" href="guardian.html#forum">登录</a>';
+      document.getElementById('replyWho').textContent = '未登录';
+    }
+  })();
+
+  renderThread();
+</script>
+</body>
+</html>

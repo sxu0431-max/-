@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《守护者》官方站点 · GUARDIAN</title>
+<style>
+  /* ============================================================
+     改配色只需要动这里
+     ============================================================ */
+  :root {
+    --bg:          #04060a;
+    --bg-soft:     #090e15;
+    --line:        rgba(77, 141, 255, 0.16);
+    --line-strong: rgba(77, 141, 255, 0.38);
+    --text:        #e6f1f6;
+    --muted:       #8095a3;
+    --accent:      #4d8dff;
+    --accent-2:    #3f74e0;
+    --danger:      #ff6b6b;
+    --max:         1120px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 背景：径向光斑 + 网格 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(900px 600px at 15% -10%, rgba(77, 141, 255, 0.16), transparent 60%),
+      radial-gradient(800px 600px at 90% 10%, rgba(47, 102, 208, 0.14), transparent 62%),
+      radial-gradient(700px 500px at 50% 110%, rgba(77, 141, 255, 0.08), transparent 60%),
+      var(--bg);
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(77, 141, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77, 141, 255, 0.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(circle at 50% 35%, #000 0%, transparent 78%);
+    -webkit-mask-image: radial-gradient(circle at 50% 35%, #000 0%, transparent 78%);
+  }
+
+  /* ============================================================
+     顶部导航
+     ============================================================ */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(4, 6, 10, 0.62);
+    border-bottom: 1px solid rgba(77, 141, 255, 0.1);
+  }
+
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .logo b { color: var(--accent); font-size: 15px; }
+  .logo span { font-size: 12px; color: var(--muted); letter-spacing: 0.3em; }
+
+  .nav-links {
+    display: flex;
+    gap: 34px;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.10em;
+    padding: 4px 0;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .nav-links a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .nav-cta {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--bg);
+    background: var(--accent);
+    padding: 9px 20px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: box-shadow 0.25s, transform 0.2s;
+  }
+
+  .nav-cta:hover {
+    box-shadow: 0 0 24px rgba(77, 141, 255, 0.5);
+    transform: translateY(-1px);
+  }
+
+  /* ============================================================
+     首屏
+     ============================================================ */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 90px;
+    position: relative;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    letter-spacing: 0.26em;
+    color: var(--accent);
+    border: 1px solid var(--line-strong);
+    padding: 9px 22px;
+    background: rgba(77, 141, 255, 0.05);
+    margin-bottom: 44px;
+    animation: tagIn 1s ease both;
+  }
+
+  .hero-tag::before,
+  .hero-tag::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+    transform: rotate(45deg);
+    opacity: 0.85;
+  }
+
+  @keyframes tagIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-title {
+    font-size: clamp(52px, 11vw, 150px);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    line-height: 1.05;
+    text-indent: 0.14em;
+    background: linear-gradient(180deg, #ffffff 0%, #cfe0ff 62%, #4a7ec4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 42px rgba(77, 141, 255, 0.28));
+    animation: titleIn 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  @keyframes titleIn {
+    from { opacity: 0; transform: scale(0.96); letter-spacing: 0.32em; }
+    to { opacity: 1; transform: scale(1); letter-spacing: 0.14em; }
+  }
+
+  .hero-en {
+    margin-top: 18px;
+    font-size: 12px;
+    letter-spacing: 0.62em;
+    text-indent: 0.62em;
+    color: rgba(77, 141, 255, 0.55);
+  }
+
+  .hero-desc {
+    max-width: 620px;
+    margin: 40px auto 0;
+    font-size: 16px;
+    line-height: 2;
+    color: var(--muted);
+    animation: tagIn 1s 0.25s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 46px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: tagIn 1s 0.4s ease both;
+  }
+
+  .btn {
+    font-size: 14px;
+    letter-spacing: 0.16em;
+    padding: 15px 42px;
+    text-decoration: none;
+    border: 1px solid var(--line-strong);
+    transition: all 0.25s;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #02110e;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 0 34px rgba(77, 141, 255, 0.55);
+    transform: translateY(-2px);
+  }
+
+  .btn-ghost {
+    color: var(--text);
+    background: transparent;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(77, 141, 255, 0.06);
+  }
+
+  .hero-meta {
+    margin-top: 60px;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    color: rgba(128, 149, 163, 0.65);
+  }
+
+  /* 向下滚动提示 */
+  .scroll-hint {
+    position: absolute;
+    bottom: 34px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: 52px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    opacity: 0.55;
+    animation: hintPulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.2; transform: translateX(-50%) scaleY(0.7); }
+    50%      { opacity: 0.7; transform: translateX(-50%) scaleY(1); }
+  }
+
+  /* ============================================================
+     通用区块
+     ============================================================ */
+  .section {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 110px 32px;
+    border-top: 1px solid rgba(77, 141, 255, 0.08);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 54px;
+  }
+
+  .section-num {
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-head h2 {
+    font-size: clamp(24px, 3.4vw, 34px);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  .section-sub {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* ============================================================
+     玩法卡片
+     ============================================================ */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    background: linear-gradient(160deg, rgba(9, 14, 21, 0.95), rgba(9, 14, 21, 0.55));
+    padding: 38px 30px 34px;
+    position: relative;
+    transition: border-color 0.3s, transform 0.3s, background 0.3s;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px;
+    width: 26px; height: 26px;
+    border-top: 2px solid var(--accent);
+    border-left: 2px solid var(--accent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-4px);
+    background: linear-gradient(160deg, rgba(14, 22, 31, 0.98), rgba(9, 14, 21, 0.7));
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card-index {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    opacity: 0.65;
+  }
+
+  .card h3 {
+    margin: 18px 0 14px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .card p {
+    font-size: 14px;
+    line-height: 1.95;
+    color: var(--muted);
+  }
+
+  /* ============================================================
+     NPC
+     ============================================================ */
+  .npc {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+
+  .npc-frame {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    border: 1px solid var(--line-strong);
+    background:
+      radial-gradient(circle at 50% 42%, rgba(77, 141, 255, 0.14), transparent 62%),
+      rgba(9, 14, 21, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .npc-frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .npc-frame img + .npc-glyph { display: none; }
+
+  .npc-glyph {
+    font-size: 96px;
+    font-weight: 800;
+    color: rgba(77, 141, 255, 0.28);
+    letter-spacing: 0.1em;
+    user-select: none;
+  }
+
+  .npc-frame::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 42%;
+    background: linear-gradient(to top, rgba(4, 6, 10, 0.92), transparent);
+    bottom: 0;
+    pointer-events: none;
+  }
+
+  .npc-frame-tag {
+    position: absolute;
+    bottom: 14px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    color: rgba(77, 141, 255, 0.7);
+    z-index: 2;
+  }
+
+  .npc-name {
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+  }
+
+  .npc-role {
+    display: inline-block;
+    margin: 16px 0 26px;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    border: 1px solid var(--line-strong);
+    padding: 5px 14px;
+  }
+
+  .npc-quote {
+    font-size: 17px;
+    line-height: 2;
+    color: #cfe3ea;
+    border-left: 2px solid var(--accent);
+    padding-left: 22px;
+    margin-bottom: 26px;
+  }
+
+  .npc-desc {
+    font-size: 14px;
+    line-height: 2;
+    color: var(--muted);
+  }
+
+  .npc-desc + .npc-desc {
+    margin-top: 20px;
+  }
+
+  /* ============================================================
+     设备 / 进入
+     ============================================================ */
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+
+  .spec {
+    background: var(--bg-soft);
+    padding: 34px 26px;
+  }
+
+  .spec-label {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .spec-value {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+
+  .spec-note {
+    margin-top: 8px;
+    font-size: 12px;
+    color: rgba(128, 149, 163, 0.7);
+  }
+
+  /* ============================================================
+     论坛
+     ============================================================ */
+  .forum {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .forum-copy h3 {
+    font-size: 22px;
+    letter-spacing: 0.12em;
+    margin-bottom: 18px;
+  }
+
+  .forum-copy p {
+    font-size: 14px;
+    line-height: 2;
+    color: var(--muted);
+    max-width: 520px;
+  }
+
+  .login-card {
+    border: 1px solid var(--line-strong);
+    background: rgba(9, 14, 21, 0.92);
+    padding: 34px 30px;
+  }
+
+  .login-card h4 {
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    margin-bottom: 26px;
+  }
+
+  .field { margin-bottom: 18px; }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .field input {
+    width: 100%;
+    background: rgba(4, 6, 10, 0.9);
+    border: 1px solid rgba(77, 141, 255, 0.2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 11px 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(77, 141, 255, 0.1);
+  }
+
+  .login-btn {
+    width: 100%;
+    margin-top: 8px;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 0.24em;
+    padding: 13px 0;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .login-btn:hover {
+    background: var(--accent);
+    color: #02110e;
+    font-weight: 700;
+  }
+
+  .login-msg {
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--danger);
+    min-height: 40px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ============================================================
+     页脚
+     ============================================================ */
+  .footer {
+    border-top: 1px solid rgba(77, 141, 255, 0.08);
+    padding: 54px 32px 60px;
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-size: 13px;
+    letter-spacing: 0.5em;
+    text-indent: 0.5em;
+    color: rgba(77, 141, 255, 0.5);
+    margin-bottom: 16px;
+  }
+
+  .footer p {
+    font-size: 12px;
+    color: rgba(128, 149, 163, 0.55);
+    letter-spacing: 0.08em;
+  }
+
+  /* ============================================================
+     窄屏
+     ============================================================ */
+  @media (max-width: 900px) {
+    .nav {
+      padding: 10px 16px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* 窄屏不再隐藏导航，改成可横向滑动的一行 */
+    .nav-links {
+      display: flex;
+      order: 3;
+      width: 100%;
+      gap: 22px;
+      overflow-x: auto;
+      padding: 2px 0 0;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar { display: none; }
+
+    .nav-links a { white-space: nowrap; }
+
+    .nav-cta { margin-left: auto; padding: 7px 14px; }
+
+    .hero { padding: 132px 20px 80px; }
+    .hero-tag { font-size: 11px; letter-spacing: 0.18em; padding: 8px 16px; }
+
+    .section { padding: 72px 20px; }
+    .section-head { flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+    .section-sub { margin-left: 0; width: 100%; }
+
+    .cards { grid-template-columns: 1fr; }
+
+    .npc { grid-template-columns: 1fr; gap: 36px; }
+    .npc-frame { max-width: 320px; margin: 0 auto; }
+
+    .specs { grid-template-columns: 1fr; }
+
+    .forum { grid-template-columns: 1fr; gap: 34px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============ 顶部导航 ============ -->
+  <header class="nav">
+    <a class="logo" href="#top">
+      <b>GUARDIAN</b>
+      <span>守 护 者</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#gameplay">玩法</a>
+      <a href="#npc">角色</a>
+      <a href="#access">进入</a>
+      <a href="#forum">论坛</a>
+    </nav>
+    <a class="nav-cta" href="#access">立即体验</a>
+  </header>
+
+  <!-- ============ 首屏 ============ -->
+  <section class="hero" id="top">
+    <div class="hero-tag">首款全息 × RPG 探索游戏</div>
+
+    <h1 class="hero-title">守护者</h1>
+    <div class="hero-en">T H E &nbsp; G U A R D I A N</div>
+
+    <!-- 简介文案 -->
+    <p class="hero-desc">寻找线索，击败BOSS，寻找故事的真相。</p>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#access">立即进入</a>
+      <a class="btn btn-ghost" href="#gameplay">了解玩法</a>
+    </div>
+
+    <div class="hero-meta">全息舱 v2.4 · 18+ · 单人 / 组队</div>
+    <div class="scroll-hint"></div>
+  </section>
+
+  <!-- ============ 01 玩法 ============ -->
+  <section class="section" id="gameplay">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <h2>玩法</h2>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-index">01 / 独立副本</div>
+        <h3>独立副本</h3>
+        <p>你可以作为勇者，挑战神秘的魔王；也可以作为闯入冰雪小镇的旅者，躲避【猫鬼】的追杀。每一个副本都是不一样的故事，作为玩家的你，可以在其中体味百态人生。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-index">02 / 全息战斗</div>
+        <h3>全息战斗</h3>
+        <p>借助全息舱的体感反馈，你可以体验真实的战斗场景，力求最真实的战斗体验。当然，你也可以选择系统托管，由系统辅助角色进行战斗操作，让你沉浸式体验剧情的魅力。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-index">03 / 内置论坛</div>
+        <h3>内置论坛</h3>
+        <p>游戏内设置了专属论坛，你可以在这里同其他玩家进行交流、发布组队信息、讨论剧情。部分板块设置有特殊权限，需要通关相应副本，或获取权限才能进入。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 02 角色 ============ -->
+  <section class="section" id="npc">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <h2>角色</h2>
+      <span class="section-sub">专属 NPC</span>
+    </div>
+
+    <div class="npc">
+      <!-- 立绘：把图片放到 images/site/npc-xiyangyang.png 即可自动替换；
+           找不到时显示「喜」字占位 -->
+      <div class="npc-frame">
+        <img src="images/site/npc-xiyangyang.png" alt="" onerror="this.remove()">
+        <div class="npc-glyph">喜</div>
+        <div class="npc-frame-tag">CHARACTER FILE · 001</div>
+      </div>
+
+      <div class="npc-info">
+        <div class="npc-name">喜羊羊</div>
+        <div class="npc-role">专属 NPC</div>
+
+        <!-- 台词 -->
+        <p class="npc-quote">「你还记得我吗？」</p>
+
+        <!-- 角色描述 -->
+        <p class="npc-desc">
+          作为本游戏的专属NPC，他会引导你完成最初的新手教学，并在每一个副本之中担任重要的角色，你或是同他合作、或是与他为敌，在属于你的副本之旅中，他永远是你最重要的“伙伴”。
+        </p>
+        <p class="npc-desc">
+          NPC 内置智能 AI，根据玩家的选择，会做出不同的反应和行动，并最终影响玩家的游戏进程，一切都取决于你。
+        </p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============ 03 进入 ============ -->
+  <section class="section" id="access">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <h2>进入</h2>
+      <span class="section-sub">需要一台全息游戏舱</span>
+    </div>
+
+    <div class="specs">
+      <div class="spec">
+        <div class="spec-label">适配设备</div>
+        <div class="spec-value">全息舱 v2.4 及以上</div>
+        <div class="spec-note">旧型号不支持体感反馈</div>
+      </div>
+      <div class="spec">
+        <div class="spec-label">单次建议时长</div>
+        <div class="spec-value">不超过 4 小时</div>
+        <div class="spec-note">超时可能导致醒来后短暂失忆</div>
+      </div>
+      <div class="spec">
+        <div class="spec-label">适龄提示</div>
+        <div class="spec-value">18 岁以上</div>
+        <div class="spec-note">含高强度惊吓与心理压迫内容</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 论坛 ============ -->
+  <section class="section" id="forum">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <h2>论坛</h2>
+    </div>
+
+    <div class="forum">
+      <div class="forum-copy">
+        <h3>官方论坛</h3>
+        <p>仅在游戏内完成注册并结束新手教程的玩家可以进入。</p>
+      </div>
+
+      <div class="login-card">
+        <h4>账号登录</h4>
+
+        <div class="field">
+          <label for="acc">账号 ID</label>
+          <input id="acc" type="text" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="pwd">密码</label>
+          <input id="pwd" type="password" autocomplete="off">
+        </div>
+
+        <button class="login-btn" onclick="forumLogin()">登 录</button>
+        <div class="login-msg" id="loginMsg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="footer">
+    <div class="footer-logo">G U A R D I A N</div>
+    <p>© 2025 GUARDIAN PROJECT · 全息体验需配合认证设备</p>
+  </footer>
+
+  <script>
+    // ============================================================
+    // 可登录的账号
+    // 想加测试账号，照着下面那行的格式加一条即可，例如：
+    //   { id: 'test.player', pwd: '000000', name: '测试玩家' },
+    // ============================================================
+    const ACCOUNTS = [
+      { id: 'mumu.detective', pwd: '123456', name: '牧牧侦探',
+        avatar: 'images/avatars/player.png' },
+
+      // 默认账号：登录可以输「默认账号zhvolh3」「zhvolh3」或「Caesarcipher」
+      // 头像用论坛的固定默认头像，不是玩家自己的
+      { id: '默认账号zhvolh3', aliases: ['zhvolh3', 'Caesarcipher'], pwd: '20050525',
+        name: '默认账号zhvolh3', avatar: 'images/site/avatar-default.svg' }
+    ];
+
+    // ============================================================
+    // 论坛登录
+    // ============================================================
+    function forumLogin() {
+      const acc = document.getElementById('acc').value.trim();
+      const pwd = document.getElementById('pwd').value.trim();
+      const msg = document.getElementById('loginMsg');
+
+      if (!acc || !pwd) {
+        msg.textContent = '请填写账号和密码。';
+        msg.style.color = '#ff6b6b';
+        return;
+      }
+
+      msg.textContent = '正在验证……';
+      msg.style.color = '#8095a3';
+
+      // 三种写法都认，不分大小写
+      const accLower = String(acc).toLowerCase();
+      const hit = ACCOUNTS.find(function (a) {
+        const ids = [a.id].concat(a.aliases || []).map(function (x) {
+          return String(x).toLowerCase();
+        });
+        return ids.indexOf(accLower) > -1 && a.pwd === pwd;
+      });
+
+      setTimeout(function () {
+        if (!hit) {
+          msg.textContent = '账号或密码错误，请检查后重试。';
+          msg.style.color = '#ff6b6b';
+          return;
+        }
+
+        msg.textContent = '验证通过，正在进入论坛……';
+        msg.style.color = '#4d8dff';
+
+        // 记住账号，论坛那边会读
+        try {
+          localStorage.setItem('guardian_user', JSON.stringify({
+            id: hit.id,
+            name: hit.name || hit.id,
+            avatar: hit.avatar || 'images/avatars/player.png'
+          }));
+        } catch (e) { /* 隐私模式下可能写不进去，靠 URL 参数兜底 */ }
+
+        setTimeout(function () {
+          window.location.href = 'forum.html?user=' + encodeURIComponent(hit.id) +
+                                 '&name=' + encodeURIComponent(hit.name || hit.id) +
+                                 '&avatar=' + encodeURIComponent(hit.avatar || 'images/avatars/player.png');
+        }, 700);
+      }, 700);
+    }
+
+    // 回车即登录
+    document.getElementById('pwd').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') forumLogin();
+    });
+  </script>
+</body>
+</html>

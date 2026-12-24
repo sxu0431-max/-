@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>桌宠模块 · 演示</title>
+<style>
+  body {
+    margin: 0;
+    padding: 40px 24px 200px;
+    background: #f5f7fa;
+    color: #333;
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    line-height: 1.8;
+  }
+  .box { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 8px; }
+  .sub { color: #888; font-size: 13px; margin-bottom: 28px; }
+  .card {
+    background: #fff; border: 1px solid #e6e8eb; border-radius: 8px;
+    padding: 20px 22px; margin-bottom: 16px;
+  }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  p { font-size: 14px; color: #555; margin: 0 0 10px; }
+  code { background: #f2f4f7; padding: 1px 6px; border-radius: 3px; font-size: 13px; }
+  pre {
+    background: #1e2430; color: #d8e3f0; padding: 14px 16px; border-radius: 6px;
+    overflow-x: auto; font-size: 12.5px; line-height: 1.7;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.demo {
+    border: 1px solid #2d64b3; background: #fff; color: #2d64b3;
+    padding: 7px 16px; border-radius: 4px; font-size: 13px;
+    font-family: inherit; cursor: pointer;
+  }
+  button.demo:hover { background: #2d64b3; color: #fff; }
+  button.demo.on { background: #2d64b3; color: #fff; }
+  .stage-line { font-size: 13px; color: #2d64b3; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>桌宠模块演示</h1>
+  <div class="sub">右下角就是桌宠。点它一下，气泡会弹出来。</div>
+
+  <div class="card">
+    <h2>试试看</h2>
+    <p>点右下角的桌宠 → 弹出气泡 → 点里面的问题按钮。同一个问题多点几次，回答会不一样（模块会传 clickCount 给 getHint）。</p>
+    <div class="row">
+      <button class="demo on" data-stage="1">阶段 1 · 刚进游戏</button>
+      <button class="demo" data-stage="2">阶段 2 · 勇者小镇</button>
+      <button class="demo" data-stage="3">阶段 3 · 冰雪小镇</button>
+    </div>
+    <div class="stage-line" id="stageLine">当前：阶段 1</div>
+  </div>
+
+  <div class="card">
+    <h2>接入方式</h2>
+    <p>页面里放一个容器（可以是 <code>body</code>，也可以是任意 div）：</p>
+    <pre>&lt;script src="pet.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const pet = createPet(document.body, {
+    title: '小助手',
+    image: 'images/site/assistant.png',   // 换贴图只改这里
+    questions: [
+      { key: 'now',  label: '我现在该干什么？' },
+      { key: 'clue', label: '这个谜题有线索吗？' }
+    ],
+    getHint: function (key, clickCount) {
+      return '你的答案';    // 也可以返回 Promise
+    }
+  });
+&lt;/script&gt;</pre>
+    <p>模块对外只有四个东西：<code>createPet()</code>、<code>pet.refresh()</code>、<code>pet.say()</code>、<code>pet.destroy()</code>。</p>
+  </div>
+</div>
+
+<!-- 桌宠挂在这个容器里；用 body 也行 -->
+<div id="pet-mount"></div>
+
+<script src="pet.js"></script>
+<script>
+  /* ============================================================
+     演示用：模拟游戏进度与提示内容
+     真实项目里，这些内容应该来自游戏状态
+     ============================================================ */
+  const STAGE = { current: 1 };
+
+  const HINTS = {
+    1: {
+      now: [
+        '先看一遍置顶帖，把论坛的规矩摸清楚。',
+        '懒羊羊给了你一个账号，先去官网看看。',
+        '官网的「论坛」区块需要登录，账号密码在那张卡片里。'
+      ],
+      clue: [
+        '线索不一定写在攻略里，有时候藏在闲聊帖。',
+        '试试搜索框，输入你在剧情里听到的词。',
+        '……你问第三遍了。自己想。'
+      ]
+    },
+    2: {
+      now: [
+        '勇者小镇的花农，多跟他说几次话。',
+        '魔王不在怪物城的时候，镇上会多一个人。',
+        '留意「勇者小屋」四个字。'
+      ],
+      clue: [
+        '花农的剑，挂的位置不太对。',
+        '他说自己是花农，可他手上没有茧。',
+        '有些细节，只有在他以为你没看的时候才出现。'
+      ]
+    },
+    3: {
+      now: [
+        '冰雪小镇的雪人，未必都是雪人。',
+        '囚车那段，停不停下来，结局不一样。',
+        '你已经在最后一段了，别急着走。'
+      ],
+      clue: [
+        '寒冰扇把怪物伪装成雪人——被伪装的，都是镇民。',
+        '喜猫猫跨过的那具尸体，是谁的？',
+        '答案不在攻略区，在综合区第 3 条。'
+      ]
+    }
+  };
+
+  function getHint(key, clickCount) {
+    const list = HINTS[STAGE.current][key] || ['……'];
+    return list[Math.min(clickCount - 1, list.length - 1)];
+  }
+
+  /* ============================================================
+     创建桌宠
+     ============================================================ */
+  const pet = createPet(document.getElementById('pet-mount'), {
+    title: '守护者小助手',
+    greeting: '有什么想问的吗？点下面的按钮就行。',
+    image: 'images/site/assistant.png',
+    questions: [
+      { key: 'now',  label: '我现在该干什么？' },
+      { key: 'clue', label: '这个谜题有线索吗？' }
+    ],
+    getHint: getHint
+  });
+
+  /* ============================================================
+     模拟进度推进：切换阶段 → refresh 换贴图/按钮，say 播报
+     ============================================================ */
+  const line = document.getElementById('stageLine');
+
+  document.querySelectorAll('button.demo').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('button.demo').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+
+      STAGE.current = Number(btn.dataset.stage);
+      line.textContent = '当前：阶段 ' + STAGE.current;
+
+      pet.refresh();
+      pet.say(['', '你回来了。勇者小镇的事，办得怎么样？',
+               '冰雪小镇……你身上有股寒气。',
+               '……你确定还要往下走吗？'][STAGE.current]);
+    });
+  });
+</script>
+</body>
+</html>

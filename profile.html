@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人主页 · 守护者</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --blue:       #2d64b3;
+    --blue-light: #4b8bf4;
+    --page-bg:    #f2f4f7;
+    --card:       #ffffff;
+    --border:     #e6e8eb;
+    --text:       #333333;
+    --muted:      #999999;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ================= 顶栏 ================= */
+  .topbar { background: var(--card); border-bottom: 1px solid var(--border); }
+
+  .topbar-inner {
+    max-width: 940px;
+    margin: 0 auto;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 16px;
+  }
+
+  .logo { font-size: 19px; font-weight: 700; color: var(--blue); letter-spacing: 0.04em; white-space: nowrap; }
+  .logo span { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 8px; }
+
+  .back { font-size: 13px; color: var(--muted); }
+  .back:hover { color: var(--blue); text-decoration: none; }
+
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+
+  .user-avatar {
+    position: relative;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #3f4a5a;
+    color: #dfe6ef;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    flex: none;
+  }
+
+  .user-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+
+  /* ================= 面包屑 ================= */
+  .crumb {
+    max-width: 940px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .crumb a { color: var(--muted); }
+  .crumb a:hover { color: var(--blue); text-decoration: none; }
+  .crumb .sep { margin: 0 6px; opacity: 0.6; }
+
+  .wrap { max-width: 940px; margin: 0 auto; padding: 10px 16px 40px; }
+
+  /* ================= 名片 ================= */
+  .profile-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 24px 22px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .avatar-lg {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #3f4a5a;
+    color: #dfe6ef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    font-weight: 700;
+    flex: none;
+  }
+
+  .avatar-lg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+
+  .pf-main { flex: 1; min-width: 0; }
+
+  .pf-name { font-size: 21px; font-weight: 700; line-height: 1.4; word-break: break-all; }
+
+  .pf-sub {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .pf-level {
+    background: var(--blue);
+    color: #fff;
+    font-size: 11px;
+    padding: 1px 8px;
+    border-radius: 2px;
+    margin-right: 4px;
+  }
+
+  .pf-sign {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #5a6b7d;
+    line-height: 1.8;
+  }
+
+  .pf-stats {
+    margin-top: 14px;
+    display: flex;
+    gap: 26px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .pf-stats b { color: var(--text); font-size: 16px; margin-right: 4px; }
+
+  .pf-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: none;
+  }
+
+  .btn {
+    border: 1px solid var(--blue);
+    background: var(--blue);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 7px 20px;
+    border-radius: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #275a9f; }
+
+  .btn.ghost { background: #fff; color: var(--blue); }
+  .btn.ghost:hover { background: #eef4fd; }
+
+  /* ================= 选项卡 ================= */
+  .tabs {
+    margin-top: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    display: flex;
+    padding: 0 10px;
+    gap: 6px;
+    overflow-x: auto;
+  }
+
+  .tabs a {
+    color: var(--text);
+    font-size: 14px;
+    padding: 12px 14px;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+
+  .tabs a:hover { color: var(--blue); text-decoration: none; }
+  .tabs a.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+
+  /* ================= 内容块 ================= */
+  .panel {
+    margin-top: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+
+  .panel-head {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .panel-body { padding: 16px 18px; }
+
+  .intro p {
+    font-size: 14px;
+    line-height: 1.95;
+    color: #3b4a5a;
+    margin-bottom: 10px;
+  }
+
+  .intro p:last-child { margin-bottom: 0; }
+
+  .post-list { }
+
+  .post-item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid #f0f2f4;
+    font-size: 14px;
+  }
+
+  .post-item:last-child { border-bottom: none; }
+
+  .post-item .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .post-item .d { font-size: 12px; color: var(--muted); flex: none; }
+
+  .empty {
+    padding: 40px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 26px 16px 40px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 2;
+  }
+
+  @media (max-width: 720px) {
+    .profile-card { flex-wrap: wrap; padding: 18px 16px; }
+    .avatar-lg { width: 64px; height: 64px; font-size: 26px; }
+    .pf-actions { flex-direction: row; width: 100%; }
+    .pf-actions .btn { flex: 1; }
+    .user-name { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="forum.html">守护者<span>玩家论坛</span></a>
+      <a class="back" href="forum.html">← 返回论坛</a>
+      <div class="topbar-right" id="userSlot"></div>
+    </div>
+  </header>
+
+  <div class="crumb">
+    <a href="forum.html">守护者</a>
+    <span class="sep">›</span>
+    <span>个人主页</span>
+  </div>
+
+  <div class="wrap">
+    <section class="profile-card">
+      <div class="avatar-lg" id="avatar"></div>
+
+      <div class="pf-main">
+        <h1 class="pf-name" id="pfName"></h1>
+        <div class="pf-sub" id="pfSub"></div>
+        <p class="pf-sign" id="pfSign"></p>
+        <div class="pf-stats" id="pfStats"></div>
+      </div>
+
+      <div class="pf-actions">
+        <button class="btn" type="button" onclick="alert('关注功能暂未开放')">+ 关注</button>
+        <button class="btn ghost" type="button" onclick="alert('私信功能暂未开放')">私信</button>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <a class="active" href="#">主页</a>
+      <a href="#">帖子</a>
+      <a href="#">回复</a>
+      <a href="#">收藏</a>
+    </nav>
+
+    <section class="panel">
+      <div class="panel-head">个人简介</div>
+      <div class="panel-body intro" id="intro"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">最近发帖</div>
+      <div class="panel-body post-list" id="postList"></div>
+    </section>
+  </div>
+
+  <div class="footer">
+    本页面为虚构作品《守护者》的一部分，所有帖子与用户均为虚构内容。<br>
+    守护者 · 仅供游戏叙事使用
+  </div>
+
+<script>
+  /* ============================================================
+     个人主页数据：改这里
+     ------------------------------------------------------------
+     · 以账号 id 为键，登录的是哪个账号就显示哪一份
+     · accountId 是主页上显示的「账号 ID」，可以和登录名不同
+     · private: true 时，最近发帖只有本人看得到，别人只看到权限提示
+     ============================================================ */
+  const PROFILES = {
+    '默认账号zhvolh3': {
+      name: '默认账号zhvolh3',
+      accountId: 'Caesarcipher',
+      level: 'LV.1',
+      joined: '2025-03-20 10:12',
+      sign: '【.--. .- ... ... .-- --- .-. -.. / .. ... / -- -.-- / -... .. .-. - .... -.. .- -.--】',
+      stats: { posts: 12, replies: 87, follows: 0 },
+      private: true,
+      intro: ['你还记得我吗？'],
+      posts: [
+        { title: '【闲聊】【置顶】内部专属交流网', date: '03-20 10:20' },
+        { title: '【讨论】最近bug怎么这么多？都是谁搞的？', date: '03-21 19:44' },
+        { title: '【闲聊】开了一个小号，设置了特别权限，不能发的东西都发到这里', date: '03-22 01:07' }
+      ]
+    },
+
+    'mumu.detective': {
+      name: 'mumu.detective',
+      accountId: 'mumu.detective',
+      level: 'LV.1',
+      joined: '2025-03-22',
+      sign: '接受委托。',
+      stats: { posts: 0, replies: 0, follows: 0 },
+      intro: ['刚注册。还在看置顶帖。'],
+      posts: []
+    }
+  };
+
+  const DEFAULT_PROFILE = {
+    name: '', accountId: '', level: 'LV.1', joined: '—', sign: '这个人很懒，什么都没写。',
+    stats: { posts: 0, replies: 0, follows: 0 },
+    intro: ['暂无资料。'], posts: []
+  };
+
+  /* ============================================================
+     渲染
+     ============================================================ */
+  function escapeHtml(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function getUser() {
+    const fallback = { id: 'mumu.detective', name: '牧牧侦探', avatar: 'images/avatars/player.png' };
+    try {
+      const raw = localStorage.getItem('guardian_user');
+      if (raw === null) return fallback;   // 从没登录过：默认账号
+      if (raw === '') return null;         // 已退出
+      const u = JSON.parse(raw);
+      return (u && u.id) ? u : null;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  // 允许用账号 id、主页显示的 accountId、或名字来定位一份资料
+  function findProfileKey(uid) {
+    if (!uid) return null;
+    if (PROFILES[uid]) return uid;
+    for (const k in PROFILES) {
+      if (PROFILES[k].accountId === uid) return k;
+      if (PROFILES[k].name === uid) return k;
+    }
+    return null;
+  }
+
+  function render() {
+    const current = getUser();
+    const slot = document.getElementById('userSlot');
+
+    let wanted = null;
+    try {
+      wanted = new URLSearchParams(location.search).get('user');
+    } catch (e) { wanted = null; }
+
+    // 顶栏始终显示「当前登录的人」
+    if (current) {
+      const label = current.name || current.id;
+      const src = current.avatar || 'images/site/avatar-default.svg';
+      slot.innerHTML =
+        '<span class="user-avatar"><img src="' + escapeHtml(src) + '" alt="" onerror="this.style.display=\'none\'"><span>' +
+        escapeHtml(label.charAt(0)) + '</span></span>' +
+        '<span class="user-name">' + escapeHtml(current.id) + '</span>';
+    } else {
+      slot.innerHTML = '<a class="btn" style="padding:5px 14px" href="guardian.html#forum">登录</a>';
+    }
+
+    // 要看谁的主页：?user=xxx，否则看自己
+    const viewId = wanted || (current ? current.id : null);
+
+    if (!viewId) {
+      document.title = '个人主页 · 守护者';
+      document.getElementById('pfName').textContent = '未登录';
+      document.getElementById('pfSub').textContent = '登录后可以查看自己的主页';
+      document.getElementById('pfSign').textContent = '';
+      document.getElementById('intro').innerHTML = '<p>请先登录。</p>';
+      document.getElementById('postList').innerHTML = '<div class="empty">未登录</div>';
+      return;
+    }
+
+    const key = findProfileKey(viewId);
+    const isOwner = !!(current && key && current.id === key);
+    const data = Object.assign({}, DEFAULT_PROFILE, key ? PROFILES[key] : {},
+      { name: (key && PROFILES[key].name) || viewId });
+
+    const accountId = data.accountId || key || viewId;
+
+    document.title = data.name + ' 的个人主页 · 守护者';
+
+    const avatarSrc = (current && current.id === key && current.avatar)
+      ? current.avatar
+      : 'images/site/avatar-default.svg';
+
+    document.getElementById('avatar').innerHTML =
+      '<img src="' + escapeHtml(avatarSrc) + '" alt="" onerror="this.style.display=\'none\'"><span>' +
+      escapeHtml(data.name.charAt(0)) + '</span>';
+
+    document.getElementById('pfName').textContent = data.name;
+
+    document.getElementById('pfSub').innerHTML =
+      '<span><span class="pf-level">' + escapeHtml(data.level) + '</span></span>' +
+      '<span>注册于 ' + escapeHtml(data.joined) + '</span>' +
+      '<span>账号 ID：' + escapeHtml(accountId) + '</span>';
+
+    document.getElementById('pfSign').textContent = data.sign || '';
+
+    document.getElementById('pfStats').innerHTML =
+      '<span><b>' + (data.stats.posts || 0) + '</b>帖子</span>' +
+      '<span><b>' + (data.stats.replies || 0) + '</b>回复</span>' +
+      '<span><b>' + (data.stats.follows || 0) + '</b>关注</span>';
+
+    document.getElementById('intro').innerHTML =
+      (data.intro || []).map(function (p) { return '<p>' + escapeHtml(p) + '</p>'; }).join('') ||
+      '<p>暂无资料。</p>';
+
+    // 最近发帖：私密内容只有本人能看
+    const list = document.getElementById('postList');
+
+    if (data.private && !isOwner) {
+      list.innerHTML = '<div class="empty">对方设置了权限，无法查看</div>';
+      return;
+    }
+
+    if (!data.posts || data.posts.length === 0) {
+      list.innerHTML = '<div class="empty">还没有发过帖子</div>';
+      return;
+    }
+
+    list.innerHTML = data.posts.map(function (p) {
+      return '<div class="post-item">' +
+               '<span class="t"><a href="#">' + escapeHtml(p.title) + '</a></span>' +
+               '<span class="d">' + escapeHtml(p.date) + '</span>' +
+             '</div>';
+    }).join('');
+  }
+
+  render();
+</script>
+</body>
+</html>

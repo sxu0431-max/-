@@ -1,0 +1,18 @@
+# ===== 不纳入仓库的东西 =====
+
+# 本地自动备份快照（体积大、重复内容，只留在本机）
+备份/
+
+# DSH 工具自己的运行记录
+dsh-usage/
+
+# 临时测试脚本、临时文件
+_test_*.mjs
+tmp.js
+tmp-*.js
+*.tmp
+
+# 系统文件
+Thumbs.db
+.DS_Store
+desktop.ini

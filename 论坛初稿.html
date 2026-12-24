@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>守护者 · 玩家论坛</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --blue:       #2d64b3;
+    --blue-light: #4b8bf4;
+    --page-bg:    #f2f4f7;
+    --card:       #ffffff;
+    --border:     #e6e8eb;
+    --text:       #333333;
+    --muted:      #999999;
+    --red:        #e34d4d;
+    --orange:     #ff8c1a;
+  }
+
+  body {
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ================= 顶部栏 ================= */
+  .topbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar-inner {
+    max-width: 940px;
+    margin: 0 auto;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 16px;
+  }
+
+  .logo {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--blue);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .logo span { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 8px; }
+
+  .search {
+    flex: 1;
+    display: flex;
+    max-width: 480px;
+  }
+
+  .search input {
+    flex: 1;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-right: none;
+    border-radius: 2px 0 0 2px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    color: var(--text);
+  }
+
+  .search input:focus { border-color: var(--blue-light); }
+
+  .search button {
+    width: 68px;
+    height: 32px;
+    border: 1px solid var(--blue);
+    background: var(--blue);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .search button:hover { background: #275a9f; }
+
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* 已登录的玩家信息 */
+  .user-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .user-box:hover { background: #f2f5f9; }
+
+  .user-caret {
+    font-size: 10px;
+    color: #98a2b0;
+    line-height: 1;
+  }
+
+  .user-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 6px;
+    min-width: 116px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(24, 44, 80, 0.12);
+    padding: 4px;
+    display: none;
+    z-index: 60;
+  }
+
+  .user-box.open .user-menu { display: block; }
+
+  .user-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
+    color: #444;
+    padding: 8px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .user-menu button:hover { background: #f2f6fc; color: var(--blue); }
+
+  .user-avatar {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #3f4a5a;
+    color: #dfe6ef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex: none;
+  }
+
+  .user-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+
+  .user-initial { position: relative; z-index: 0; }
+
+  .user-name {
+    font-size: 13px;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  .btn-solid {
+    background: var(--blue);
+    color: #fff !important;
+    padding: 6px 18px;
+    border-radius: 2px;
+    text-decoration: none !important;
+    font-size: 13px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-solid:hover { background: #275a9f; }
+
+  /* ================= 主体 ================= */
+  .wrap {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+
+  .bar-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bar-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 4px;
+    background: linear-gradient(145deg, #2d64b3, #4b8bf4);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .bar-title { font-size: 17px; font-weight: 700; }
+  .bar-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .bar-actions { margin-left: auto; }
+
+  /* ================= 板块分区 ================= */
+  .boards-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 16px 0;
+  }
+
+  .boards-title { font-size: 14px; font-weight: 700; }
+
+  .boards-all {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    background: #fff;
+    padding: 3px 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .boards-all:hover { color: var(--blue); border-color: var(--blue-light); }
+  .boards-all.active { color: #fff; background: var(--blue); border-color: var(--blue); }
+
+  .boards {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    padding: 12px 16px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .board {
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 14px 8px 12px;
+    text-align: center;
+    cursor: pointer;
+    background: #fff;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  }
+
+  .board:hover {
+    border-color: var(--blue-light);
+    background: #f8fbff;
+    transform: translateY(-2px);
+  }
+
+  .board.active {
+    border-color: var(--blue);
+    background: #eef4fd;
+    box-shadow: 0 0 0 1px var(--blue) inset;
+  }
+
+  .board-icon {
+    width: 34px;
+    height: 34px;
+    margin: 0 auto 8px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
+
+  .board-icon svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .board-name { font-size: 14px; font-weight: 600; letter-spacing: 0.06em; }
+  .board-count { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .board.active .board-count { color: var(--blue); }
+
+  /* 筛选提示条 */
+  .search-tip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #eef4fd;
+    border-bottom: 1px solid #dbe7f8;
+    font-size: 13px;
+    color: var(--blue);
+  }
+
+  .search-tip button {
+    margin-left: auto;
+    border: 1px solid #b9cdee;
+    background: #fff;
+    color: var(--blue);
+    font-family: inherit;
+    font-size: 12px;
+    padding: 3px 12px;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .search-tip button:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  /* ================= 帖子列表 ================= */
+  .post-head {
+    display: grid;
+    grid-template-columns: 62px 1fr 96px 62px 88px;
+    gap: 8px;
+    padding: 10px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    background: #fafbfc;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-row {
+    display: grid;
+    grid-template-columns: 62px 1fr 96px 62px 88px;
+    gap: 8px;
+    padding: 13px 16px;
+    border-bottom: 1px solid #f0f2f4;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  .post-row:last-child { border-bottom: none; }
+  .post-row:hover { background: #fafbfc; }
+
+  .flag {
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 2px;
+    color: #fff;
+    display: inline-block;
+    line-height: 18px;
+    background: var(--muted);
+  }
+
+  .flag.top  { background: var(--red); }
+  .flag.good { background: var(--orange); }
+  .flag.hot  { background: #f2a33c; }
+
+  .post-title {
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .post-title:hover { color: var(--blue); text-decoration: underline; }
+
+  .post-title mark { background: #fff2b8; color: #a15c00; padding: 0 1px; }
+
+  .post-author, .post-time {
+    font-size: 12px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .post-reply { font-size: 12px; color: var(--muted); text-align: right; }
+  .post-reply b { color: var(--orange); font-weight: 600; }
+
+  .empty { padding: 64px 20px; text-align: center; color: var(--muted); line-height: 2; }
+  .empty b { color: var(--text); }
+
+  .pager { padding: 16px; text-align: center; font-size: 13px; color: var(--muted); }
+
+  .pager a, .pager span {
+    display: inline-block;
+    min-width: 30px;
+    padding: 4px 8px;
+    margin: 0 3px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .pager .cur { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  .footer {
+    text-align: center;
+    padding: 28px 16px 40px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 2;
+  }
+
+  /* ================= 进度预览（调试用，正式版可删） ================= */
+  .stage-preview {
+    margin-top: 16px;
+    font-size: 11px;
+    color: #b3bcc7;
+  }
+
+  .stage-preview button {
+    border: 1px solid #dfe4ea;
+    background: #fff;
+    color: #98a2b0;
+    font-family: inherit;
+    font-size: 11px;
+    padding: 2px 8px;
+    margin: 0 2px;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .stage-preview button:hover { color: var(--blue); border-color: var(--blue-light); }
+
+  @media (max-width: 860px) {
+    .post-head { display: none; }
+    .post-row { grid-template-columns: 48px 1fr; row-gap: 6px; }
+    .post-author, .post-time { display: none; }
+    .post-reply { grid-column: 2; text-align: left; }
+
+    /* 窄屏：顶栏换行，搜索框放到第二行（之前这里直接隐藏了，手机没法搜） */
+    .topbar-inner {
+      height: auto;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 16px;
+    }
+
+    .search {
+      order: 3;
+      flex: 1 1 100%;
+      max-width: none;
+    }
+
+    .search input, .search button { height: 36px; }
+
+    .boards { grid-template-columns: repeat(2, 1fr); }
+    .board:last-child { grid-column: span 2; }
+
+    .user-name { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= 顶部栏 ================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="#">守护者<span>玩家论坛</span></a>
+
+      <div class="search">
+        <input type="text" id="searchInput" placeholder="输入关键词搜索帖子" autocomplete="off">
+        <button type="button" onclick="doSearch()">搜索</button>
+      </div>
+
+      <div class="topbar-right">
+        <!-- 已登录：玩家账户 + 下拉菜单 -->
+        <div class="user-box" id="userBox" style="display:none" onclick="toggleUserMenu(event)">
+          <span class="user-avatar">
+            <img id="userAvatar" src="images/avatars/player.png" alt="" onerror="this.style.display='none'">
+            <span class="user-initial">牧</span>
+          </span>
+          <span class="user-name" id="userName">mumu.detective</span>
+          <span class="user-caret">▾</span>
+          <div class="user-menu" id="userMenu">
+            <button type="button" onclick="event.stopPropagation(); logout()">退出登录</button>
+          </div>
+        </div>
+
+        <!-- 未登录：去官网登录 -->
+        <a class="btn-solid" id="loginBtn" href="guardian.html#forum" style="display:none">登录</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <main class="panel">
+
+      <div class="bar-head">
+        <div class="bar-avatar">守</div>
+        <div>
+          <div class="bar-title">守护者</div>
+          <div class="bar-sub">全息 × RPG《守护者》玩家交流区</div>
+        </div>
+        <div class="bar-actions">
+          <button class="btn-solid" type="button">发帖</button>
+        </div>
+      </div>
+
+      <!-- 板块分区 -->
+      <div class="boards-head">
+        <span class="boards-title">板块分区</span>
+        <button class="boards-all active" id="allBtn" type="button" onclick="selectBoard('')">全部</button>
+      </div>
+      <div class="boards" id="boards"></div>
+
+      <!-- 筛选提示条 -->
+      <div class="search-tip" id="searchTip" style="display:none;">
+        <span id="searchTipText"></span>
+        <button type="button" onclick="clearFilter()">清除筛选</button>
+      </div>
+
+      <div class="post-head">
+        <div>类型</div>
+        <div>标题</div>
+        <div>作者</div>
+        <div>回复</div>
+        <div>最后回复</div>
+      </div>
+
+      <div id="postList"></div>
+
+      <div class="pager" id="pager">
+        <span class="cur">1</span>
+        <a href="#">2</a>
+        <a href="#">3</a>
+        <a href="#">4</a>
+        <a href="#">下一页</a>
+      </div>
+    </main>
+  </div>
+
+  <div class="footer">
+    本页面为虚构作品《守护者》的一部分，所有帖子与用户均为虚构内容。<br>
+    守护者 · 仅供游戏叙事使用
+
+    <!-- ↓ 进度预览：调试用，正式版可以把整段 .stage-preview 删掉 -->
+    <div class="stage-preview">
+      小助手进度预览：
+      <button type="button" onclick="setStage(1)">阶段 1</button>
+      <button type="button" onclick="setStage(2)">阶段 2</button>
+      <button type="button" onclick="setStage(3)">阶段 3</button>
+      <button type="button" onclick="setStage(4)">阶段 4</button>
+    </div>
+  </div>
+
+  <!-- 桌宠模块：右下角的小助手 -->
+  <script src="pet.js"></script>
+
+<script>
+  /* ============================================================
+     帖子内容：改这里就行
+     ------------------------------------------------------------
+     字段说明：
+       board    所属板块：notice 公告 / general 综合 / guide 攻略
+                          / social 社交 / chat 闲聊
+       flag     标签："top"(置顶) / "good"(精品) / "hot"(热) / ""
+       title    标题
+       author   发帖人
+       reply    回复数
+       time     最后回复时间
+       keywords 搜索关键词（数组）
+
+     加帖子：复制一整条 { ... }, 粘在最后，记得前面有逗号
+     ============================================================ */
+  const POSTS = [
+    {
+      board: "notice",
+      flag: "top",
+      title: "【置顶】守护者发帖须知（请先读这个）",
+      author: "喜羊羊official",
+      reply: 312,
+      time: "03-22 09:12",
+      href: "post.html",
+      keywords: ["须知", "新手", "导航"]
+    },
+    {
+      board: "notice",
+      flag: "",
+      title: "【公告】开服首周数据：在线峰值 8.2 万，全息舱预约已满",
+      author: "官方",
+      reply: 208,
+      time: "03-21 18:00",
+      keywords: ["开服", "公告", "预约"]
+    },
+    {
+      board: "notice",
+      flag: "",
+      title: "【搬运】官方 3 月 22 日维护公告（附补偿方案）",
+      author: "搬运工",
+      reply: 15,
+      time: "03-22 09:35",
+      keywords: ["维护", "公告", "补偿"]
+    },
+    {
+      board: "guide",
+      flag: "good",
+      title: "【攻略】初始职业怎么选：法师 / 盾兵 / 剑士，转职之前别乱点",
+      author: "攻略组-小羊",
+      reply: 1284,
+      time: "03-22 14:30",
+      keywords: ["职业", "法师", "盾兵", "剑士", "转职"]
+    },
+    {
+      board: "guide",
+      flag: "good",
+      title: "【攻略】冰雪小镇雪人清单：哪些能打、哪些打了会掉声望",
+      author: "会飞的鱼",
+      reply: 204,
+      time: "03-22 12:44",
+      keywords: ["冰雪小镇", "雪人", "寒冰扇"]
+    },
+    {
+      board: "general",
+      flag: "hot",
+      title: "【讨论】勇者小镇那个花农绝对有问题，我盯了他一整天",
+      author: "推理爱好者",
+      reply: 356,
+      time: "03-22 13:58",
+      keywords: ["花农喜", "勇者小镇", "剑之勇者"]
+    },
+    {
+      board: "general",
+      flag: "",
+      title: "【求助】魔王明明住在怪物城，为什么我总在镇上撞见一个很像他的人",
+      author: "一只土豆",
+      reply: 47,
+      time: "03-22 13:20",
+      keywords: ["影王喜", "魔王", "怪物城"]
+    },
+    {
+      board: "general",
+      flag: "hot",
+      title: "【剧透】喜猫猫的三个细节，通关之后再回来看这段",
+      author: "数据搬运工",
+      reply: 921,
+      time: "03-22 12:05",
+      keywords: ["喜猫猫", "猫鬼", "麒麟鼎"]
+    },
+    {
+      board: "general",
+      flag: "hot",
+      title: "【剧透】冰雪小镇的囚车那段，救和不救差别到底有多大",
+      author: "深夜玩家",
+      reply: 402,
+      time: "03-22 11:52",
+      keywords: ["奇侠喜", "囚车", "处刑", "结局"]
+    },
+    {
+      board: "general",
+      flag: "",
+      title: "【讨论】论坛凭什么把副本讨论帖锁起来？我们连查攻略都不行",
+      author: "老玩家",
+      reply: 477,
+      time: "03-22 11:20",
+      keywords: ["权限", "内部版块", "解锁"]
+    },
+    {
+      board: "general",
+      flag: "",
+      title: "【求助】新手教学的引导人每次都不一样，这是随机的吗",
+      author: "新来的",
+      reply: 38,
+      time: "03-22 10:58",
+      keywords: ["新手教学", "记忆碎片", "随机"]
+    },
+    {
+      board: "general",
+      flag: "hot",
+      title: "【讨论】电子幽灵到底是不是真的？有人说它改过自己的掉落",
+      author: "夜行",
+      reply: 666,
+      time: "03-22 10:31",
+      keywords: ["电子幽灵", "传闻", "系统"]
+    },
+    {
+      board: "social",
+      flag: "",
+      title: "【组队】今晚八点勇者小镇三周目，缺一个盾兵，长期固定",
+      author: "凌晨三点半",
+      reply: 23,
+      time: "03-22 09:47",
+      keywords: ["组队", "勇者小镇", "盾兵"]
+    },
+    {
+      board: "social",
+      flag: "",
+      title: "【交友】想找个一起打冰雪小镇的搭子，怕黑别来",
+      author: "小透明",
+      reply: 18,
+      time: "03-22 09:40",
+      keywords: ["交友", "搭子", "冰雪小镇"]
+    },
+    {
+      board: "social",
+      flag: "",
+      title: "【交易】出二手全息舱 v2.1，九成新，同城面交",
+      author: "良心卖家",
+      reply: 12,
+      time: "03-21 22:47",
+      keywords: ["二手", "全息舱", "交易"]
+    },
+    {
+      board: "chat",
+      flag: "",
+      title: "【吐槽】系统托管打魔王，AI 打得比我还好，那我算什么",
+      author: "不吃草的羊",
+      reply: 89,
+      time: "03-22 10:12",
+      keywords: ["系统托管", "挂机"]
+    },
+    {
+      board: "chat",
+      flag: "",
+      title: "【闲聊】全息舱戴久了会不会头晕，我玩了四个小时有点飘",
+      author: "泡泡糖",
+      reply: 66,
+      time: "03-22 09:31",
+      keywords: ["全息舱", "头晕"]
+    },
+    {
+      board: "chat",
+      flag: "",
+      title: "【水】第十五天了，冰雪小镇还是没通关",
+      author: "咸鱼",
+      reply: 5,
+      time: "03-22 09:04",
+      keywords: ["水贴"]
+    }
+  ];
+
+  /* ============================================================
+     板块定义：改名字 / 改颜色在这里
+     ============================================================ */
+  const BOARDS = [
+    {
+      id: "notice", name: "公告区", color: "#e34d4d",
+      icon: '<svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 8a5 5 0 0 1 0 8"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>'
+    },
+    {
+      id: "general", name: "综合区", color: "#2d64b3",
+      icon: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>'
+    },
+    {
+      id: "guide", name: "攻略区", color: "#ff8c1a",
+      icon: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+    },
+    {
+      id: "social", name: "社交区", color: "#2fa36b",
+      icon: '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+    },
+    {
+      id: "chat", name: "闲聊区", color: "#8a94a6",
+      icon: '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
+    }
+  ];
+
+  /* ============================================================
+     小助手（桌宠）的提示内容
+     ------------------------------------------------------------
+     阶段来自 localStorage 的 guardian_stage，或 URL 的 ?stage=N
+
+     每个问题的答案是一个数组：
+       第 1 次点 → 第 1 条
+       第 2 次点 → 第 2 条
+       第 3 次及以后 → 最后一条（反复点就是同一句）
+     ============================================================ */
+
+  // === 桌宠贴图：换图只改这一行 ===
+  const PET_IMAGE = 'images/site/assistant.png';
+
+  const HINTS = {
+    1: {
+      now: [
+        '先看置顶帖，把这里的规矩摸清楚。',
+        '懒羊羊给了你账号，去官网的「论坛」区块登录看看。',
+        '论坛的搜索框能用，试试输你在剧情里听到的词。'
+      ],
+      clue: [
+        '线索不一定写在攻略区，有些藏在闲聊里。',
+        '搜索框支持任意关键词，包括人物名字。',
+        '……你问第三遍了。自己想。'
+      ]
+    },
+    2: {
+      now: [
+        '勇者小镇的花农，多跟他说几次话。',
+        '魔王不在怪物城的时候，镇上会多一个人。',
+        '留意「勇者小屋」这四个字。'
+      ],
+      clue: [
+        '花农的剑，挂的位置不太对。',
+        '他说自己是花农，可他手上没有茧。'
+      ]
+    },
+    3: {
+      now: [
+        '冰雪小镇的雪人，未必都是雪人。',
+        '囚车那段，停不停下来，结局不一样。',
+        '你已经走到最后一段了，别急着离开。'
+      ],
+      clue: [
+        '寒冰扇把怪物伪装成雪人——被伪装的，原本都是镇民。',
+        '喜猫猫跨过的那具尸体，是谁的？'
+      ]
+    },
+    4: {
+      now: [
+        '别问我了。你该问的是——我到底是谁。',
+        '……'
+      ],
+      clue: [
+        '你搜的那个词，就是答案。',
+        '（对方的输入状态一直亮着，却没有新消息。）'
+      ]
+    }
+  };
+
+  /* ============================================================
+     登录状态
+     ------------------------------------------------------------
+     默认是已登录（mumu.detective）。
+     退出后 localStorage 里存空字符串，刷新也不会自动登回去。
+     从官网登录成功会跳到 forum.html?user=xxx，这里会把账号接住。
+     ============================================================ */
+  const DEFAULT_USER = {
+    id: 'mumu.detective',
+    name: '牧牧侦探',
+    avatar: 'images/avatars/player.png'
+  };
+
+  // localStorage 在某些环境会抛错（隐私模式 / file:// 限制），统一包一层
+  const store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  let currentUser = null;
+
+  function readUser() {
+    const raw = store.get('guardian_user');
+    if (raw === null) {                      // 从没登录过 → 默认账号
+      store.set('guardian_user', JSON.stringify(DEFAULT_USER));
+      return DEFAULT_USER;
+    }
+    if (raw === '') return null;             // 主动退出过
+    try {
+      const u = JSON.parse(raw);
+      return (u && u.id) ? u : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function renderUser() {
+    const box = document.getElementById('userBox');
+    const btn = document.getElementById('loginBtn');
+    if (!box || !btn) return;
+
+    if (currentUser) {
+      box.style.display = 'flex';
+      btn.style.display = 'none';
+      document.getElementById('userName').textContent = currentUser.id;
+      box.title = currentUser.id;
+      const avatar = document.getElementById('userAvatar');
+      if (avatar && currentUser.avatar) avatar.src = currentUser.avatar;
+    } else {
+      box.style.display = 'none';
+      box.classList.remove('open');
+      btn.style.display = '';
+    }
+  }
+
+  function toggleUserMenu(e) {
+    if (e) e.stopPropagation();
+    const box = document.getElementById('userBox');
+    if (box) box.classList.toggle('open');
+  }
+
+  function logout() {
+    store.set('guardian_user', '');
+    currentUser = null;
+    renderUser();
+  }
+
+  // 从官网跳过来时带着 ?user= / ?name=，接住之后把参数从地址栏抹掉
+  (function adoptFromUrl() {
+    try {
+      const url = new URL(location.href);
+      const uid = url.searchParams.get('user');
+      if (!uid) return;
+
+      const name = url.searchParams.get('name') || uid;
+      store.set('guardian_user', JSON.stringify({
+        id: uid, name: name, avatar: DEFAULT_USER.avatar
+      }));
+
+      url.searchParams.delete('user');
+      url.searchParams.delete('name');
+      history.replaceState(null, '', url.pathname + url.search);
+    } catch (e) { /* file:// 下 history 可能不可用，忽略即可 */ }
+  })();
+
+  // 点空白处收起菜单
+  document.addEventListener('click', function () {
+    const box = document.getElementById('userBox');
+    if (box) box.classList.remove('open');
+  });
+
+  const FLAG_TEXT = { top: "置顶", good: "精品", hot: "热" };
+  let currentKeyword = "";
+  let currentBoard = "";
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlight(text, kw) {
+    const safe = escapeHtml(text);
+    if (!kw) return safe;
+    const re = new RegExp('(' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return safe.replace(re, '<mark>$1</mark>');
+  }
+
+  function boardName(id) {
+    const b = BOARDS.find(function (x) { return x.id === id; });
+    return b ? b.name : "综合区";
+  }
+
+  function matchPost(post, kw) {
+    if (currentBoard && post.board !== currentBoard) return false;
+    if (!kw) return true;
+    const haystack = [
+      post.title, post.author, boardName(post.board), (post.keywords || []).join(' ')
+    ].join(' ').toLowerCase();
+    return haystack.indexOf(kw) > -1;
+  }
+
+  /* ---------- 板块 ---------- */
+  function renderBoards() {
+    const box = document.getElementById('boards');
+    box.innerHTML = BOARDS.map(function (b) {
+      const count = POSTS.filter(function (p) { return p.board === b.id; }).length;
+      const active = currentBoard === b.id ? ' active' : '';
+      return '' +
+        '<div class="board' + active + '" onclick="selectBoard(\'' + b.id + '\')">' +
+          '<div class="board-icon" style="background:' + b.color + '">' + b.icon + '</div>' +
+          '<div class="board-name">' + b.name + '</div>' +
+          '<div class="board-count">' + count + ' 帖</div>' +
+        '</div>';
+    }).join('');
+
+    document.getElementById('allBtn').classList.toggle('active', currentBoard === '');
+  }
+
+  /* ---------- 帖子 ---------- */
+  function renderPosts() {
+    const kw = currentKeyword.toLowerCase();
+    const list = POSTS.filter(function (p) { return matchPost(p, kw); });
+    const box = document.getElementById('postList');
+    const tip = document.getElementById('searchTip');
+    const tipText = document.getElementById('searchTipText');
+    const pager = document.getElementById('pager');
+
+    let tipStr = '';
+    if (currentBoard) tipStr += '板块「' + boardName(currentBoard) + '」';
+    if (currentKeyword) tipStr += (tipStr ? ' · ' : '') + '关键词「' + currentKeyword + '」';
+
+    if (tipStr) {
+      tip.style.display = 'flex';
+      tipText.textContent = tipStr + '：找到 ' + list.length + ' 条帖子';
+    } else {
+      tip.style.display = 'none';
+    }
+
+    if (list.length === 0) {
+      box.innerHTML =
+        '<div class="empty">' +
+          '没有找到符合条件的帖子<br>' +
+          '<b>换个关键词，或者点「全部」看看</b>' +
+        '</div>';
+      pager.style.display = 'none';
+      return;
+    }
+
+    pager.style.display = '';
+    box.innerHTML = list.map(function (p) {
+      const flagHtml = p.flag
+        ? '<span class="flag ' + p.flag + '">' + (FLAG_TEXT[p.flag] || '') + '</span>'
+        : '';
+
+      return '' +
+        '<div class="post-row">' +
+          '<div>' + flagHtml + '</div>' +
+          '<a class="post-title" href="' + (p.href || '#') + '">' + highlight(p.title, currentKeyword) + '</a>' +
+          '<div class="post-author">' + escapeHtml(p.author) + '</div>' +
+          '<div class="post-reply"><b>' + p.reply + '</b></div>' +
+          '<div class="post-time">' + escapeHtml(p.time) + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function refresh() {
+    renderBoards();
+    renderPosts();
+  }
+
+  function selectBoard(id) {
+    // 再点一次已选中的板块 = 回到全部
+    currentBoard = (currentBoard === id) ? '' : id;
+    currentKeyword = '';
+    document.getElementById('searchInput').value = '';
+    refresh();
+  }
+
+  function doSearch() {
+    currentKeyword = document.getElementById('searchInput').value.trim();
+    refresh();
+  }
+
+  function clearFilter() {
+    currentKeyword = '';
+    currentBoard = '';
+    document.getElementById('searchInput').value = '';
+    refresh();
+  }
+
+  /* ---------- 桌宠 ---------- */
+  const MAX_STAGE = 4;
+
+  function currentStage() {
+    const urlStage = new URLSearchParams(location.search).get('stage');
+    let n = parseInt(urlStage || store.get('guardian_stage') || '1', 10);
+    if (isNaN(n) || n < 1) n = 1;
+    if (n > MAX_STAGE) n = MAX_STAGE;
+    return n;
+  }
+
+  // 桌宠点问题按钮时回调：key 是问题 id，clickCount 是这题第几次被点
+  function getHint(key, clickCount) {
+    const stage = currentStage();
+    const list = (HINTS[stage] && HINTS[stage][key]) || ['……'];
+    return list[Math.min(clickCount - 1, list.length - 1)];
+  }
+
+  const pet = createPet(document.body, {
+    title: '守护者小助手',
+    greeting: 'mumu，有什么想问的吗？点下面的按钮就行。',
+    image: PET_IMAGE,
+    offset: 24,
+    questions: [
+      { key: 'now',  label: '我现在该干什么？' },
+      { key: 'clue', label: '这个谜题有线索吗？' }
+    ],
+    getHint: getHint
+  });
+
+  // 预览进度（调试用）：切阶段后让桌宠说一句对应的话
+  const STAGE_SAYS = {
+    2: '你回来了。勇者小镇的事，办得怎么样？',
+    3: '冰雪小镇……你身上有股寒气。',
+    4: '……你确定还要往下走吗？'
+  };
+
+  function setStage(n) {
+    store.set('guardian_stage', String(n));
+    if (STAGE_SAYS[n]) pet.say(STAGE_SAYS[n]);
+    else pet.refresh();
+  }
+
+  document.getElementById('searchInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') doSearch();
+  });
+
+  currentUser = readUser();
+  renderUser();
+  refresh();
+</script>
+</body>
+</html>
